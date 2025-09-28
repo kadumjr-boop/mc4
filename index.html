@@ -1,0 +1,4100 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموسوعة المدرسية كيمياء الرابع علمي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+            direction: rtl;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+            transition: all 0.5s ease-in-out;
+            background-color: #161b22;
+        }
+        .stage-silver {
+            background-color: #c0c0c0;
+            color: #000;
+        }
+        .stage-silver .btn-option, .stage-silver .timer {
+            background-color: #e0e0e0;
+            color: #000;
+        }
+        .stage-gold {
+            background-color: #ffd700;
+            color: #000;
+        }
+        .stage-gold .btn-option, .stage-gold .timer {
+            background-color: #ffe87c;
+            color: #000;
+        }
+        .stage-diamond {
+            background-color: #b9f2ff;
+            color: #000;
+        }
+        .stage-diamond .btn-option, .stage-diamond .timer {
+            background-color: #e0faff;
+            color: #000;
+        }
+        .btn-start, .btn-restart, .btn-back, .btn-undo {
+            padding: 1rem 2.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            background-color: #238636;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .btn-start:disabled, .btn-undo:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-start:hover:not(:disabled), .btn-restart:hover, .btn-back:hover, .btn-undo:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .btn-option {
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0.75rem;
+            border: 2px solid #555;
+            text-align: right;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s, border-color 0.2s;
+            background-color: #21262d;
+            color: #c9d1d9;
+        }
+        .btn-option:hover {
+            transform: translateY(-2px);
+            border-color: #8b949e;
+        }
+        .correct {
+            background-color: #238636 !important;
+            color: #fff !important;
+        }
+        .incorrect {
+            background-color: #da3633 !important;
+            color: #fff !important;
+        }
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            background-color: #21262d;
+            color: #c9d1d9;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+            transition: background-color 0.5s;
+        }
+        .stage-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .question-text {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        .info-item {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .sound-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background-color: #21262d;
+            border: 2px solid #30363d;
+            color: #c9d1d9;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .json-input-container {
+            margin-top: 1.5rem;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            background-color: #21262d;
+        }
+        .json-input-container label {
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 20;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+        }
+        .modal-content {
+            background-color: #161b22;
+            margin: 15% auto;
+            padding: 2rem;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-btn:hover, .close-btn:focus {
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            margin-top: 2rem;
+        }
+        .chapter-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #000;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .chapter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+        }
+        .chapter-card-1 { background-color: #fca5a5; }
+        .chapter-card-2 { background-color: #fed7aa; }
+        .chapter-card-3 { background-color: #fde68a; }
+        .chapter-card-4 { background-color: #d9f99d; }
+        .chapter-card-5 { background-color: #a7f3d0; }
+        .chapter-card-6 { background-color: #bae6fd; }
+        .chapter-card-7 { background-color: #bfdbfe; }
+        .chapter-card-8 { background-color: #c4b5fd; }
+        .chapter-card-9 { background-color: #e9d5ff; }
+        .chapter-card-10 { background-color: #fbcfe8; }
+        .intro-text-silver {
+            color: #d1d5db;
+            font-weight: normal;
+        }
+        .intro-desc-silver {
+            color: #fcd34d;
+            font-weight: 700;
+        }
+        .puzzle-container {
+            background-color: #1f2937;
+            padding: 2rem;
+            border-radius: 1rem;
+        }
+        .puzzle-question {
+            background-color: #374151;
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        .puzzle-answer-box {
+            height: 4rem;
+            font-size: 1.5rem;
+            background-color: #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            text-align: right;
+            color: #000000;
+            outline: none;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+        .puzzle-answer-box:focus {
+            border-color: #4299e1;
+        }
+        .check-btn {
+            background-color: #f6ad55;
+            color: #fff;
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s;
+        }
+        .check-btn:hover {
+            background-color: #dd6b20;
+        }
+        .status-box {
+            background-color: #90cdf4;
+            color: #2d3748;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        .letter-btn {
+            background-color: #4ade80;
+            color: #000;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            transition: transform 0.1s, opacity 0.5s;
+            min-width: 60px;
+        }
+        .letter-btn:hover {
+            transform: scale(1.05);
+        }
+        .letter-btn.used {
+            opacity: 0.0;
+            pointer-events: none;
+        }
+        .segments-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+        .space-btn {
+            background-color: #a0aec0;
+            color: #000;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            transition: background-color 0.2s;
+        }
+        .space-btn:hover {
+            background-color: #718096;
+        }
+        .millionaire-container {
+            background: linear-gradient(to bottom, #001f3f, #000d1a);
+            color: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 0 20px rgba(0, 128, 255, 0.5);
+            width: 100%;
+            text-align: center;
+        }
+        .millionaire-question-box {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+        .millionaire-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .millionaire-option-btn {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-size: 1.2rem;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .millionaire-option-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        .millionaire-options.correct { background-color: #238636; border-color: #238636; }
+        .millionaire-options.incorrect { background-color: #da3633; border-color: #da3633; }
+        .millionaire-options-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+        }
+        .millionaire-level-list {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-family: 'Tajawal', sans-serif;
+            margin-top: 1rem;
+            list-style: none;
+            padding: 0;
+        }
+        .millionaire-level-list li {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            width: 150px;
+            text-align: right;
+        }
+        .millionaire-level-list li.current {
+            background-color: #ffd700;
+            color: #000;
+            font-weight: bold;
+        }
+        .millionaire-help-icon {
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .millionaire-help-icon:hover {
+            transform: scale(1.1);
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .millionaire-help-icon.used {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <audio id="sound-correct" src="https://c.top4top.io/m_35291r2sw1.mp3" preload="auto"></audio>
+    <audio id="sound-incorrect" src="https://d.top4top.io/m_3529ezyds2.mp3" preload="auto"></audio>
+    <audio id="sound-transition" src="https://f.top4top.io/m_35293slse1.mp3" preload="auto"></audio>
+    <button id="sound-toggle-btn" class="sound-btn">إيقاف الصوت</button>
+
+    <div id="app" class="container">
+        <!-- Main content will be dynamically generated here -->
+    </div>
+
+    <!-- Modal for messages -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="hideMessageModal()">&times;</span>
+            <p id="modalMessage" class="text-xl"></p>
+        </div>
+    </div>
+    
+    <!-- Modal for surprise content -->
+    <div id="surpriseModal" class="modal">
+        <div class="modal-content text-white">
+            <span class="close-btn" onclick="hideSurpriseModal()">&times;</span>
+            <div id="surpriseContent" class="text-xl text-center"></div>
+        </div>
+    </div>
+
+    <!-- Modal for lifelines -->
+    <div id="lifelineModal" class="modal">
+        <div class="modal-content text-white text-right">
+            <span class="close-btn" onclick="hideLifelineModal()">&times;</span>
+            <h2 id="lifelineTitle" class="text-2xl font-bold mb-4"></h2>
+            <div id="lifelineBody" class="text-lg"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const app = document.getElementById('app');
+            const soundCorrect = document.getElementById('sound-correct');
+            const soundIncorrect = document.getElementById('sound-incorrect');
+            const soundTransition = document.getElementById('sound-transition');
+            const soundToggleBtn = document.getElementById('sound-toggle-btn');
+            const messageModal = document.getElementById('messageModal');
+            const modalMessage = document.getElementById('modalMessage');
+            const surpriseModal = document.getElementById('surpriseModal');
+            const surpriseContentEl = document.getElementById('surpriseContent');
+            const lifelineModal = document.getElementById('lifelineModal');
+            const lifelineTitle = document.getElementById('lifelineTitle');
+            const lifelineBody = document.getElementById('lifelineBody');
+            
+            let soundsEnabled = true;
+            let currentStage = 'silver';
+            let totalScore = 0;
+            let wrongAttempts = 0;
+            let questionsUsed = new Set();
+            let timerInterval;
+            let currentQuestionSet;
+            let encyclopediaQuestions = [];
+            let encyclopediaIndex = 0;
+            let currentTrueFalseQuestions = [];
+            let trueFalseIndex = 0;
+            let trueFalseScore = 0;
+            let puzzleQuestions = [];
+            let puzzleScore = 0;
+            let puzzleAnswers = [];
+            let answeredQuestionIndices = new Set();
+            let currentUsedButtons = [];
+            let puzzleLevel = 1;
+
+            let millionaireQuestions = [];
+            let millionaireQuestionIndex = 0;
+            let millionaireCurrentAmount = 0;
+            let safeAmount = 0;
+            let used5050 = false;
+            let usedCallFriend = false;
+            let usedAudience = false;
+            let isQuestionLocked = false;
+
+            const millionaireAmounts = [
+                "100", "200", "300", "500", "1,000",
+                "2,000", "4,000", "8,000", "16,000", "32,000",
+                "64,000", "125,000", "250,000", "500,000", "1,000,000"
+            ];
+
+            const surpriseContent = [
+                { type: "fact", content: "قلب الروبيان يقع في رأسه." },
+                { type: "joke", content: "لماذا لم يذهب الكرسي إلى المدرسة؟ لأنه كرسي وكسول! 😂" },
+                { type: "image", content: "اكتشف روعة الفضاء، فالمعرفة لا حدود لها.", image: "https://i.ibb.co/6P01J2F/space.png" },
+                { type: "fact", content: "الفيل هو الحيوان الوحيد الذي لا يستطيع القفز." },
+                { type: "joke", content: "ماذا قال البحر عندما رأى البحر الآخر؟ لا شيء، فقط لوّح له بيديه. 👋" },
+                { type: "image", content: "لكل مشكلة حل، كن مبتكراً.", image: "https://i.ibb.co/YyY7y25/problem-solution.png" },
+                { type: "fact", content: "يوجد أكثر من 1,400 نوع من الخفافيش في العالم." },
+                { type: "joke", content: "ماذا تفعل النملة عندما تضعف؟ تأخذ فيتامين نون." },
+                { type: "story", title: "قصة مضحكة", content: "كان الأستاذ يشرح لطلابه كيف أن الوراثة تحدد شكل الإنسان، فقال: 'ألا ترون يا أولاد أنكم تشبهون آباءكم؟' صرخ أحد التلاميذ: 'يا أستاذ، أبي أصلع!' فضحك الجميع." },
+                { type: "story", title: "قصة واقعية", content: "تحدث قصة حقيقية عن عامل نظافة في إحدى الدول الفقيرة، كان يعمل بجد طوال حياته ليدخر المال. في يوم من الأيام، وجد حقيبة مليئة بالذهب والمجوهرات، ولكنه لم يتردد في تسليمها للشرطة. بعدها بفترة، عاد صاحب الحقيبة الغني وشكره وأعطاه مكافأة كبيرة غيرت حياته وحياة عائلته." },
+                { type: "image", content: "ابتسم فالحياة أجمل بابتسامتك.", image: "https://i.ibb.co/3s6xW1T/happy.png" }
+            ];
+            let usedSurpriseContentIndices = new Set();
+
+            const stages = {
+                silver: {
+                    title: "المرحلة الفضية",
+                    points: 50,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-silver'
+                },
+                gold: {
+                    title: "المرحلة الذهبية",
+                    points: 100,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-gold'
+                },
+                diamond: {
+                    title: "المرحلة الماسية",
+                    points: 200,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-diamond'
+                }
+            };
+
+            const chapters = [
+                { id: 1, name: "الفصل الأول", color: "fca5a5" },
+                { id: 2, name: "الفصل الثاني", color: "fed7aa" },
+                { id: 3, name: "الفصل الثالث", color: "fde68a" },
+                { id: 4, name: "الفصل الرابع", color: "d9f99d" },
+                { id: 5, name: "الفصل الخامس", color: "a7f3d0" },
+                    ];
+            // بداية الأسئلة الافتراضية
+            const defaultQuestions = [
+                // بداية أسئلة الفصل الأول
+                {
+                    id: 1,
+                   "silver": [
+    {
+      "q": "ما هي النظرية الذرية التي قدمها دالتون عام 1803م؟",
+      "options": ["نظرية النسبية", "النظرية الذرية", "نظرية الكم", "النظرية الجزيئية"],
+      "correct": "النظرية الذرية"
+    },
+    {
+      "q": "ماذا تنص الفرضية الأولى لنظرية دالتون الذرية؟",
+      "options": ["الذرات قابلة للتجزئة", "الذرات غير قابلة للتجزئة", "الذرات تفنى", "الذرات تتكاثر"],
+      "correct": "الذرات غير قابلة للتجزئة"
+    },
+    {
+      "q": "من هو العالم الذي برهن أولاً على قانون حفظ الكتلة؟",
+      "options": ["لافوازييه", "دالتون", "المجريطي", "افوكادرو"],
+      "correct": "المجريطي"
+    },
+    {
+      "q": "ماذا يعني قانون حفظ الكتلة؟",
+      "options": ["كتلة المواد الناتجة أكبر من كتلة المواد المتفاعلة", "كتلة المواد الناتجة أقل من كتلة المواد المتفاعلة", "كتلة المواد المتفاعلة تساوي كتلة المواد الناتجة", "الكتلة تتغير أثناء التفاعل"],
+      "correct": "كتلة المواد المتفاعلة تساوي كتلة المواد الناتجة"
+    },
+    {
+      "q": "ما هو قانون النسب الثابتة؟",
+      "options": ["نسب العناصر في المركب تتغير", "نسب العناصر في المركب ثابتة", "نسب العناصر تعتمد على طريقة التحضير", "نسب العناصر مختلفة في كل عينة"],
+      "correct": "نسب العناصر في المركب ثابتة"
+    },
+    {
+      "q": "ما هي النسبة بين كتلة الأكسجين والهيدروجين في الماء النقي؟",
+      "options": ["1:8", "8:1", "2:1", "1:2"],
+      "correct": "8:1"
+    },
+    {
+      "q": "من هو العالم الذي صاغ قانون الحجوم الغازية المتفاعلة؟",
+      "options": ["دالتون", "لافوازييه", "غي-لوساك", "افوكادرو"],
+      "correct": "غي-لوساك"
+    },
+    {
+      "q": "ماذا تنص فرضية افوكادرو؟",
+      "options": ["الحجوم المتساوية من الغازات تحتوي على أعداد متساوية من الذرات", "الحجوم المتساوية من الغازات تحتوي على أعداد متساوية من الجزيئات", "الحجوم المختلفة من الغازات تحتوي على أعداد متساوية من الجزيئات", "الغازات لا تحتوي على جزيئات"],
+      "correct": "الحجوم المتساوية من الغازات تحتوي على أعداد متساوية من الجزيئات"
+    },
+    {
+      "q": "ما هو التكافؤ في الكيمياء؟",
+      "options": ["عدد الإلكترونات في الذرة", "عدد البروتونات في النواة", "عدد الإلكترونات التي تفقدها أو تكتسبها الذرة", "كتلة الذرة"],
+      "correct": "عدد الإلكترونات التي تفقدها أو تكتسبها الذرة"
+    },
+    {
+      "q": "ما هو تكافؤ الهيدروجين؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "1"
+    },
+    {
+      "q": "ما هو تكافؤ الأكسجين في الماء؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "2"
+    },
+    {
+      "q": "ما هي وحدة الكتلة الذرية (amu)؟",
+      "options": ["1/12 من كتلة ذرة الكربون-12", "1/16 من كتلة ذرة الأكسجين", "1/1 من كتلة ذرة الهيدروجين", "1/10 من كتلة ذرة الكربون"],
+      "correct": "1/12 من كتلة ذرة الكربون-12"
+    },
+    {
+      "q": "ما هي قيمة وحدة الكتلة الذرية بالغرام؟",
+      "options": ["1.66 × 10^-24 g", "6.02 × 10^-23 g", "1.0 × 10^-23 g", "1.66 × 10^-23 g"],
+      "correct": "1.66 × 10^-24 g"
+    },
+    {
+      "q": "ما هو عدد أفوكادرو؟",
+      "options": ["6.02 × 10^23", "6.02 × 10^22", "6.02 × 10^24", "6.02 × 10^21"],
+      "correct": "6.02 × 10^23"
+    },
+    {
+      "q": "ما هي الكتلة المكافئة؟",
+      "options": ["كتلة العنصر التي تتحد مع 1g هيدروجين", "كتلة العنصر التي تتحد مع 8g أكسجين", "كتلة العنصر التي تتحد مع 12g كربون", "كتلة العنصر التي تتحد مع 16g أكسجين"],
+      "correct": "كتلة العنصر التي تتحد مع 8g أكسجين"
+    },
+    {
+      "q": "ما هي العلاقة بين الكتلة الذرية والكتلة المكافئة؟",
+      "options": ["الكتلة الذرية = الكتلة المكافئة × التكافؤ", "الكتلة المكافئة = الكتلة الذرية × التكافؤ", "الكتلة المكافئة = الكتلة الذرية / التكافؤ", "الكتلة الذرية = الكتلة المكافئة / التكافؤ"],
+      "correct": "الكتلة المكافئة = الكتلة الذرية / التكافؤ"
+    },
+    {
+      "q": "ما هي الكثافة؟",
+      "options": ["الكتلة لكل وحدة حجم", "الحجم لكل وحدة كتلة", "عدد الجزيئات في وحدة الحجم", "عدد الذرات في وحدة الكتلة"],
+      "correct": "الكتلة لكل وحدة حجم"
+    },
+    {
+      "q": "ما هي الظروف القياسية (STP)؟",
+      "options": ["0°C و 1 atm", "25°C و 1 atm", "0°C و 0.5 atm", "25°C و 0.5 atm"],
+      "correct": "0°C و 1 atm"
+    },
+    {
+      "q": "ما هو المول؟",
+      "options": ["وحدة قياس الكتلة", "وحدة قياس الحجم", "وحدة قياس كمية المادة", "وحدة قياس الكثافة"],
+      "correct": "وحدة قياس كمية المادة"
+    },
+    {
+      "q": "ما هي الكتلة المولية؟",
+      "options": ["كتلة ذرة واحدة", "كتلة جزيء واحد", "كتلة مول واحد من المادة", "كتلة عدد أفوكادرو من الذرات"],
+      "correct": "كتلة مول واحد من المادة"
+    },
+    {
+      "q": "ما هي الكتلة المولية للماء H2O؟",
+      "options": ["16 g/mol", "18 g/mol", "20 g/mol", "22 g/mol"],
+      "correct": "18 g/mol"
+    },
+    {
+      "q": "ما هي الكتلة المولية لثاني أكسيد الكربون CO2؟",
+      "options": ["32 g/mol", "40 g/mol", "44 g/mol", "48 g/mol"],
+      "correct": "44 g/mol"
+    },
+    {
+      "q": "كيف تحسب عدد المولات؟",
+      "options": ["الكتلة / الكتلة المولية", "الكتلة المولية / الكتلة", "الكتلة × الكتلة المولية", "الكتلة × عدد أفوكادرو"],
+      "correct": "الكتلة / الكتلة المولية"
+    },
+    {
+      "q": "ما هي الصيغة الوضعية؟",
+      "options": ["الصيغة التي تبين العدد الفعلي للذرات", "الصيغة التي تبين أبسط نسبة للذرات", "الصيغة التي تبين التركيب الجزيئي", "الصيغة التي تبين الكتلة المولية"],
+      "correct": "الصيغة التي تبين أبسط نسبة للذرات"
+    },
+    {
+      "q": "ما هي الصيغة الجزيئية؟",
+      "options": ["الصيغة التي تبين العدد الفعلي للذرات", "الصيغة التي تبين أبسط نسبة للذرات", "الصيغة التي تبين التكافؤ", "الصيغة التي تبين الكتلة المكافئة"],
+      "correct": "الصيغة التي تبين العدد الفعلي للذرات"
+    },
+    {
+      "q": "ما هي الصيغة الوضعية للبنزين؟",
+      "options": ["C6H6", "C3H3", "CH", "C2H2"],
+      "correct": "CH"
+    },
+    {
+      "q": "ما هي الصيغة الوضعية للجلوكوز؟",
+      "options": ["C6H12O6", "CH2O", "C3H6O3", "C2H4O2"],
+      "correct": "CH2O"
+    },
+    {
+      "q": "كيف تحسب النسبة المئوية لعنصر في مركب؟",
+      "options": ["(كتلة العنصر / الكتلة المولية) × 100%", "(الكتلة المولية / كتلة العنصر) × 100%", "(عدد ذرات العنصر × الكتلة الذرية / الكتلة المولية) × 100%", "(الكتلة المولية / عدد ذرات العنصر × الكتلة الذرية) × 100%"],
+      "correct": "(عدد ذرات العنصر × الكتلة الذرية / الكتلة المولية) × 100%"
+    },
+    {
+      "q": "ما هي النسبة المئوية للهيدروجين في الماء؟",
+      "options": ["11.11%", "12.12%", "13.13%", "14.14%"],
+      "correct": "11.11%"
+    },
+    {
+      "q": "ما هي النسبة المئوية للأكسجين في الماء؟",
+      "options": ["88.89%", "87.87%", "86.86%", "85.85%"],
+      "correct": "88.89%"
+    },
+    {
+      "q": "ما هو مركب خلات الأيزوبنتيل؟",
+      "options": ["مادة تفرزها حشرة النحل", "مادة كيميائية صناعية", "مركب طبي", "صبغة طبيعية"],
+      "correct": "مادة تفرزها حشرة النحل"
+    },
+    {
+      "q": "ما هي الصيغة الكيميائية لحمض الأوكزاليك؟",
+      "options": ["H2C2O4", "H2SO4", "HCl", "HNO3"],
+      "correct": "H2C2O4"
+    }
+  ],
+  "gold": [
+    {
+      "q": "كم عدد الفرضيات في نظرية دالتون الذرية؟",
+      "options": ["3", "4", "5", "6"],
+      "correct": "4"
+    },
+    {
+      "q": "ما هي الفرضية الثالثة في نظرية دالتون؟",
+      "options": ["ذرات العنصر الواحد متشابهة", "ذرات العناصر المختلفة متشابهة", "الذرات قابلة للتجزئة", "الذرات تتكاثر"],
+      "correct": "ذرات العنصر الواحد متشابهة"
+    },
+    {
+      "q": "في أي عام أعلن دالتون نظريته الذرية؟",
+      "options": ["1803", "1808", "1811", "1820"],
+      "correct": "1803"
+    },
+    {
+      "q": "ما هو اسم العالم الذي أعاد اكتشاف قانون حفظ الكتلة؟",
+      "options": ["لافوازييه", "دالتون", "المجريطي", "افوكادرو"],
+      "correct": "لافوازييه"
+    },
+    {
+      "q": "ما هي المادة التي استخدمها المجريطي في تجربته؟",
+      "options": ["الحديد", "النحاس", "الزئبق", "الفضة"],
+      "correct": "الزئبق"
+    },
+    {
+      "q": "ما هو المركب الذي يتكون من اتحاد القصدير مع الأكسجين؟",
+      "options": ["أكسيد القصدير II", "أكسيد القصدير IV", "كلوريد القصدير", "كبريتيد القصدير"],
+      "correct": "أكسيد القصدير II"
+    },
+    {
+      "q": "ما هو قانون النسب المضاعفة؟",
+      "options": ["قانون النسب الثابتة", "قانون حفظ الكتلة", "قانون الحجوم الغازية", "قانون النسب المتعددة"],
+      "correct": "قانون النسب المتعددة"
+    },
+    {
+      "q": "من هو العالم الذي وضع قانون النسب المضاعفة؟",
+      "options": ["دالتون", "لافوازييه", "برواست", "غي-لوساك"],
+      "correct": "دالتون"
+    },
+    {
+      "q": "ما هي النسبة بين حجوم الهيدروجين والأكسجين في تكوين الماء؟",
+      "options": ["1:1", "2:1", "1:2", "2:2"],
+      "correct": "2:1"
+    },
+    {
+      "q": "ما هي النسبة بين حجوم الهيدروجين والكلور في تكوين كلوريد الهيدروجين؟",
+      "options": ["1:1", "2:1", "1:2", "2:2"],
+      "correct": "1:1"
+    },
+    {
+      "q": "في أي عام قدم افوكادرو فرضيته؟",
+      "options": ["1803", "1808", "1811", "1820"],
+      "correct": "1811"
+    },
+    {
+      "q": "ما هو الجزيء ثنائي الذرة؟",
+      "options": ["جزيء يتكون من ذرتين", "جزيء يتكون من ذرة واحدة", "جزيء يتكون من ثلاث ذرات", "جزيء يتكون من أربع ذرات"],
+      "correct": "جزيء يتكون من ذرتين"
+    },
+    {
+      "q": "ما هي أمثلة الجزيئات ثنائية الذرة؟",
+      "options": ["H2, O2, N2", "H2O, CO2, NH3", "CH4, C2H6, C3H8", "NaCl, KBr, MgO"],
+      "correct": "H2, O2, N2"
+    },
+    {
+      "q": "ما هو تكافؤ الصوديوم؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "1"
+    },
+    {
+      "q": "ما هو تكافؤ المغنيسيوم؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "2"
+    },
+    {
+      "q": "ما هو تكافؤ الكلور؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "1"
+    },
+    {
+      "q": "ما هي الكتلة الذرية للهيدروجين؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "1"
+    },
+    {
+      "q": "ما هي الكتلة الذرية للأكسجين؟",
+      "options": ["12", "14", "16", "18"],
+      "correct": "16"
+    },
+    {
+      "q": "ما هي الكتلة الذرية للكربون؟",
+      "options": ["10", "12", "14", "16"],
+      "correct": "12"
+    },
+    {
+      "q": "ما هو المكافئ الغرامي للأكسجين؟",
+      "options": ["4g", "8g", "12g", "16g"],
+      "correct": "8g"
+    },
+    {
+      "q": "ما هو المكافئ الغرامي للهيدروجين؟",
+      "options": ["1g", "2g", "3g", "4g"],
+      "correct": "1g"
+    },
+    {
+      "q": "ما هو المكافئ الغرامي للكلور؟",
+      "options": ["35.5g", "36g", "37g", "38g"],
+      "correct": "35.5g"
+    },
+    {
+      "q": "ما هي الكثافة بوحدة g/L؟",
+      "options": ["الكتلة بالغرام للحجم باللتر", "الحجم باللتر للكتلة بالغرام", "عدد المولات للحجم باللتر", "الكتلة المولية للحجم باللتر"],
+      "correct": "الكتلة بالغرام للحجم باللتر"
+    },
+    {
+      "q": "ما هو حجم 1 mol من أي غاز عند STP؟",
+      "options": ["22.4 L", "24.4 L", "26.4 L", "28.4 L"],
+      "correct": "22.4 L"
+    },
+    {
+      "q": "ما هي الكتلة المولية لثاني أكسيد الكبريت SO2؟",
+      "options": ["48 g/mol", "56 g/mol", "64 g/mol", "72 g/mol"],
+      "correct": "64 g/mol"
+    },
+    {
+      "q": "ما هي الكتلة المولية للأمونيا NH3؟",
+      "options": ["15 g/mol", "17 g/mol", "19 g/mol", "21 g/mol"],
+      "correct": "17 g/mol"
+    },
+    {
+      "q": "ما هي الكتلة المولية للميثان CH4？",
+      "options": ["12 g/mol", "14 g/mol", "16 g/mol", "18 g/mol"],
+      "correct": "16 g/mol"
+    },
+    {
+      "q": "كيف تحسب عدد الجزيئات؟",
+      "options": ["عدد المولات × عدد أفوكادرو", "عدد المولات / عدد أفوكادرو", "الكتلة × عدد أفوكادرو", "الكتلة المولية × عدد أفوكادرو"],
+      "correct": "عدد المولات × عدد أفوكادرو"
+    },
+    {
+      "q": "ما هي الصيغة الجزيئية للبنزين؟",
+      "options": ["C6H6", "C3H3", "CH", "C2H2"],
+      "correct": "C6H6"
+    },
+    {
+      "q": "ما هي الصيغة الجزيئية للجلوكوز؟",
+      "options": ["C6H12O6", "CH2O", "C3H6O3", "C2H4O2"],
+      "correct": "C6H12O6"
+    },
+    {
+      "q": "ما هي النسبة المئوية للكربون في ثاني أكسيد الكربون؟",
+      "options": ["27.27%", "28.28%", "29.29%", "30.30%"],
+      "correct": "27.27%"
+    },
+    {
+      "q": "ما هي النسبة المئوية للأكسجين في ثاني أكسيد الكربون؟",
+      "options": ["72.73%", "73.73%", "74.74%", "75.75%"],
+      "correct": "72.73%"
+    },
+    {
+      "q": "ما هي النسبة المئوية للنيتروجين في الأمونيا؟",
+      "options": ["82.35%", "83.35%", "84.35%", "85.35%"],
+      "correct": "82.35%"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي الفرضية الرابعة في نظرية دالتون؟",
+      "options": ["ذرات العناصر المختلفة تختلف في الكتلة", "ذرات العناصر المختلفة متشابهة", "الذرات قابلة للتجزئة", "الذرات تتكاثر"],
+      "correct": "ذرات العناصر المختلفة تختلف في الكتلة"
+    },
+    {
+      "q": "ما هي المادة التي استخدمها لافوازييه في تجاربه؟",
+      "options": ["الزئبق", "القصدير", "الحديد", "النحاس"],
+      "correct": "الزئبق"
+    },
+    {
+      "q": "ما هو المركب الذي يتكون من اتحاد القصدير مع الأكسجين بنسب مختلفة؟",
+      "options": ["أكسيد القصدير II وأكسيد القصدير IV", "أكسيد القصدير I وأكسيد القصدير III", "كلوريد القصدير I وكلوريد القصدير II", "كبريتيد القصدير I وكبريتيد القصدير II"],
+      "correct": "أكسيد القصدير II وأكسيد القصدير IV"
+    },
+    {
+      "q": "ما هي النسبة بين كتل الأكسجين في أكسيد القصدير II و IV؟",
+      "options": ["1:2", "2:1", "1:1", "2:2"],
+      "correct": "1:2"
+    },
+    {
+      "q": "ما هو قانون النسب المتعددة؟",
+      "options": ["قانون النسب الثابتة", "قانون حفظ الكتلة", "قانون الحجوم الغازية", "قانون النسب المضاعفة"],
+      "correct": "قانون النسب المضاعفة"
+    },
+    {
+      "q": "ما هي النسبة بين حجوم النيتروجين والأكسجين في أكسيد النيتروجين؟",
+      "options": ["1:1", "2:1", "1:2", "2:2"],
+      "correct": "1:1"
+    },
+    {
+      "q": "ما هي النسبة بين حجوم النيتروجين والأكسجين في ثاني أكسيد النيتروجين؟",
+      "options": ["1:1", "2:1", "1:2", "2:2"],
+      "correct": "1:2"
+    },
+    {
+      "q": "ما هي النسبة بين حجوم النيتروجين والأكسجين في أكسيد النيتروز؟",
+      "options": ["1:1", "2:1", "1:2", "2:2"],
+      "correct": "2:1"
+    },
+    {
+      "q": "ما هو الجزيء أحادي الذرة؟",
+      "options": ["جزيء يتكون من ذرة واحدة", "جزيء يتكون من ذرتين", "جزيء يتكون من ثلاث ذرات", "جزيء يتكون من أربع ذرات"],
+      "correct": "جزيء يتكون من ذرة واحدة"
+    },
+    {
+      "q": "ما هي أمثلة الجزيئات أحادية الذرة؟",
+      "options": ["الغازات النبيلة", "الهيدروجين والأكسجين", "الماء وثاني أكسيد الكربون", "الأمونيا والميثان"],
+      "correct": "الغازات النبيلة"
+    },
+    {
+      "q": "ما هو الجزيء عديد الذرات؟",
+      "options": ["جزيء يتكون من أكثر من ذرتين", "جزيء يتكون من ذرة واحدة", "جزيء يتكون من ذرتين", "جزيء يتكون من أربع ذرات"],
+      "correct": "جزيء يتكون من أكثر من ذرتين"
+    },
+    {
+      "q": "ما هي أمثلة الجزيئات عديدة الذرات؟",
+      "options": ["H2O, CO2, NH3", "H2, O2, N2", "He, Ne, Ar", "Na, K, Mg"],
+      "correct": "H2O, CO2, NH3"
+    },
+    {
+      "q": "ما هو تكافؤ الألومنيوم؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "3"
+    },
+    {
+      "q": "ما هو تكافؤ الكبريت في H2S؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "2"
+    },
+    {
+      "q": "ما هو تكافؤ الكبريت في SO2؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "4"
+    },
+    {
+      "q": "ما هو تكافؤ الكبريت في SO3؟",
+      "options": ["2", "4", "6", "8"],
+      "correct": "6"
+    },
+    {
+      "q": "ما هي الكتلة الذرية للنيتروجين؟",
+      "options": ["12", "14", "16", "18"],
+      "correct": "14"
+    },
+    {
+      "q": "ما هي الكتلة الذرية للكبريت؟",
+      "options": ["28", "30", "32", "34"],
+      "correct": "32"
+    },
+    {
+      "q": "ما هي الكتلة الذرية للكلور؟",
+      "options": ["33.5", "34.5", "35.5", "36.5"],
+      "correct": "35.5"
+    },
+    {
+      "q": "ما هو المكافئ الغرامي للألومنيوم؟",
+      "options": ["9g", "12g", "15g", "18g"],
+      "correct": "9g"
+    },
+    {
+      "q": "ما هو المكافئ الغرامي للكبريت؟",
+      "options": ["12g", "14g", "16g", "18g"],
+      "correct": "16g"
+    },
+    {
+      "q": "ما هو المكافئ الغرامي للحديد في FeO؟",
+      "options": ["28g", "32g", "36g", "40g"],
+      "correct": "28g"
+    },
+    {
+      "q": "ما هو المكافئ الغرامي للحديد في Fe2O3؟",
+      "options": ["18.67g", "20.67g", "22.67g", "24.67g"],
+      "correct": "18.67g"
+    },
+    {
+      "q": "كيف تحسب الكثافة باستخدام الكتلة المولية؟",
+      "options": ["الكتلة المولية / الحجم المولي", "الحجم المولي / الكتلة المولية", "الكتلة المولية × الحجم المولي", "الكتلة المولية × عدد أفوكادرو"],
+      "correct": "الكتلة المولية / الحجم المولي"
+    },
+    {
+      "q": "ما هي كثافة الأكسجين عند STP؟",
+      "options": ["1.43 g/L", "1.63 g/L", "1.83 g/L", "2.03 g/L"],
+      "correct": "1.43 g/L"
+    },
+    {
+      "q": "ما هي كثافة النيتروجين عند STP？",
+      "options": ["1.25 g/L", "1.45 g/L", "1.65 g/L", "1.85 g/L"],
+      "correct": "1.25 g/L"
+    },
+    {
+      "q": "ما هي كثافة ثاني أكسيد الكربون عند STP？",
+      "options": ["1.96 g/L", "2.16 g/L", "2.36 g/L", "2.56 g/L"],
+      "correct": "1.96 g/L"
+    },
+    {
+      "q": "ما هي الكتلة المولية لحمض الكبريتيك H2SO4？",
+      "options": ["94 g/mol", "96 g/mol", "98 g/mol", "100 g/mol"],
+      "correct": "98 g/mol"
+    },
+    {
+      "q": "ما هي الكتلة المولية لهيدروكسيد الصوديوم NaOH？",
+      "options": ["38 g/mol", "40 g/mol", "42 g/mol", "44 g/mol"],
+      "correct": "40 g/mol"
+    },
+    {
+      "q": "ما هي الكتلة المولية لكربونات الكالسيوم CaCO3？",
+      "options": ["96 g/mol", "98 g/mol", "100 g/mol", "102 g/mol"],
+      "correct": "100 g/mol"
+    },
+    {
+      "q": "ما هو عدد جزيئات 2 mol من الماء؟",
+      "options": ["1.204 × 10^24", "1.204 × 10^23", "6.02 × 10^23", "3.01 × 10^23"],
+      "correct": "1.204 × 10^24"
+    },
+    {
+      "q": "ما هو عدد ذرات الهيدروجين في 1 mol من الماء؟",
+      "options": ["1.204 × 10^24", "1.204 × 10^23", "6.02 × 10^23", "3.01 × 10^23"],
+      "correct": "1.204 × 10^24"
+    },
+    {
+      "q": "ما هي النسبة المئوية للهيدروجين في الأمونيا؟",
+      "options": ["17.65%", "18.65%", "19.65%", "20.65%"],
+      "correct": "17.65%"
+    },
+    {
+      "q": "ما هي النسبة المئوية للكربون في الميثان؟",
+      "options": ["74.87%", "75.87%", "76.87%", "77.87%"],
+      "correct": "74.87%"
+    },
+    {
+      "q": "ما هي النسبة المئوية للهيدروجين في الميثان؟",
+      "options": ["25.13%", "26.13%", "27.13%", "28.13%"],
+      "correct": "25.13%"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الأول
+                // بداية أسئلة الفصل الثاني
+                {
+                    id: 2,
+                    "silver": [
+    {
+      "q": "ما هي الحالة التي تتميز فيها الجزيئات بحرية الحركة وعدم وجود شكل ثابت؟",
+      "options": ["الحالة الصلبة", "الحالة السائلة", "الحالة الغازية", "حالة البلازما"],
+      "correct": "الحالة الغازية"
+    },
+    {
+      "q": "ما هي النسبة التقريبية لغاز النيتروجين في الغلاف الجوي؟",
+      "options": ["21%", "78%", "1%", "50%"],
+      "correct": "78%"
+    },
+    {
+      "q": "ما هو الغاز الذي يشكل حوالي 21% من حجم الغلاف الجوي؟",
+      "options": ["ثاني أكسيد الكربون", "النيتروجين", "الأكسجين", "الأرجون"],
+      "correct": "الأكسجين"
+    },
+    {
+      "q": "ما هي الوحدة المستخدمة لقياس حجم الغازات؟",
+      "options": ["الجرام", "اللتر", "الباسكال", "الكلفن"],
+      "correct": "اللتر"
+    },
+    {
+      "q": "كم يساوي 1 لتر بالمليلتر؟",
+      "options": ["10 mL", "100 mL", "1000 mL", "500 mL"],
+      "correct": "1000 mL"
+    },
+    {
+      "q": "ما هي العلاقة بين الحجم والضغط عند ثبوت درجة الحرارة؟",
+      "options": ["علاقة طردية", "علاقة عكسية", "لا توجد علاقة", "علاقة تربيعية"],
+      "correct": "علاقة عكسية"
+    },
+    {
+      "q": "من هو العالم الذي اكتشف العلاقة بين حجم الغاز وضغطه؟",
+      "options": ["شارل", "دالتون", "بويل", "أفوجادرو"],
+      "correct": "بويل"
+    },
+    {
+      "q": "ما الذي يحدث لحجم الغاز عندما يزداد الضغط عليه عند ثبوت درجة الحرارة؟",
+      "options": ["يزداد", "ينقص", "يبقى ثابتاً", "يتضاعف"],
+      "correct": "ينقص"
+    },
+    {
+      "q": "ما هي العلاقة بين حجم الغاز ودرجة حرارته عند ثبوت الضغط؟",
+      "options": ["علاقة عكسية", "علاقة طردية", "علاقة أسية", "لا توجد علاقة"],
+      "correct": "علاقة طردية"
+    },
+    {
+      "q": "من هو العالم الذي اكتشف العلاقة بين حجم الغاز ودرجة حرارته؟",
+      "options": ["بويل", "شارل", "غي لوساك", "دالتون"],
+      "correct": "شارل"
+    },
+    {
+      "q": "ما الذي يحدث لحجم الغاز عندما تزداد درجة حرارته عند ثبوت الضغط؟",
+      "options": ["ينقص", "يزداد", "يبقى ثابتاً", "يتغير عشوائياً"],
+      "correct": "يزداد"
+    },
+    {
+      "q": "ما هي العلاقة بين ضغط الغاز ودرجة حرارته عند ثبوت الحجم؟",
+      "options": ["علاقة عكسية", "علاقة طردية", "علاقة لوغاريتمية", "لا توجد علاقة"],
+      "correct": "علاقة طردية"
+    },
+    {
+      "q": "من هو العالم الذي اكتشف العلاقة بين ضغط الغاز ودرجة حرارته؟",
+      "options": ["بويل", "شارل", "غي لوساك", "أفوجادرو"],
+      "correct": "غي لوساك"
+    },
+    {
+      "q": "ما الذي يحدث لضغط الغاز عندما تزداد درجة حرارته عند ثبوت الحجم؟",
+      "options": ["ينقص", "يزداد", "يبقى ثابتاً", "يتغير عشوائياً"],
+      "correct": "يزداد"
+    },
+    {
+      "q": "ما هي المعادلة التي تجمع بين قوانين الغازات الثلاثة؟",
+      "options": ["قانون دالتون", "قانون أفوجادرو", "القانون الموحد للغازات", "قانون كراهام"],
+      "correct": "القانون الموحد للغازات"
+    },
+    {
+      "q": "ما هو القانون الذي ينص على أن الحجوم المتساوية من الغازات المختلفة تحتوي على نفس العدد من الجزيئات؟",
+      "options": ["قانون بويل", "قانون شارل", "قانون أفوجادرو", "قانون دالتون"],
+      "correct": "قانون أفوجادرو"
+    },
+    {
+      "q": "ما هي قيمة الثابت العام للغازات (R) بوحدة L.atm/mol.K؟",
+      "options": ["0.082", "8.314", "1.987", "62.36"],
+      "correct": "0.082"
+    },
+    {
+      "q": "ما هي معادلة الغاز المثالي؟",
+      "options": ["PV = nT", "PT = nRV", "PV = nRT", "VT = nRP"],
+      "correct": "PV = nRT"
+    },
+    {
+      "q": "ما هي الظروف القياسية للضغط ودرجة الحرارة؟",
+      "options": ["0°C و 1 atm", "25°C و 1 atm", "0°C و 760 Torr", "25°C و 760 mmHg"],
+      "correct": "0°C و 1 atm"
+    },
+    {
+      "q": "ما هو الحجم الذي يشغله مول واحد من أي غاز في الظروف القياسية؟",
+      "options": ["22.4 L", "24.5 L", "20.0 L", "25.0 L"],
+      "correct": "22.4 L"
+    },
+    {
+      "q": "ما هو القانون الذي ينص على أن الضغط الكلي لخليط الغازات يساوي مجموع الضغوط الجزئية؟",
+      "options": ["قانون بويل", "قانون دالتون", "قانون أفوجادرو", "قانون كراهام"],
+      "correct": "قانون دالتون"
+    },
+    {
+      "q": "ما هو الضغط الجزئي للغاز في خليط؟",
+      "options": ["ضغط الغاز إذا كان منفرداً", "ضغط الغاز مضروباً في الكسر المولي", "مجموع ضغوط جميع الغازات", "ضغط الغاز مقسوماً على الكسر المولي"],
+      "correct": "ضغط الغاز إذا كان منفرداً"
+    },
+    {
+      "q": "ما هو الكسر المولي؟",
+      "options": ["نسبة عدد مولات مكون إلى عدد المولات الكلية", "نسبة حجم مكون إلى الحجم الكلي", "نسبة ضغط مكون إلى الضغط الكلي", "نسبة كتلة مكون إلى الكتلة الكلية"],
+      "correct": "نسبة عدد مولات مكون إلى عدد المولات الكلية"
+    },
+    {
+      "q": "ما هو قانون كراهام للانتشار؟",
+      "options": ["يتناسب معدل الانتشار طردياً مع الكتلة المولية", "يتناسب معدل الانتشار عكسياً مع الجذر التربيعي للكتلة المولية", "يتناسب معدل الانتشار طردياً مع الجذر التربيعي للكتلة المولية", "يتناسب معدل الانتشار عكسياً مع الكتلة المولية"],
+      "correct": "يتناسب معدل الانتشار عكسياً مع الجذر التربيعي للكتلة المولية"
+    },
+    {
+      "q": "أي الغازات ينتشر بسرعة أكبر؟",
+      "options": ["غاز ثقيل", "غاز خفيف", "غاز متعادل", "غاز نشط"],
+      "correct": "غاز خفيف"
+    },
+    {
+      "q": "ما هي النظرية التي تفسر سلوك الغازات؟",
+      "options": ["النظرية الذرية", "النظرية الجزيئية", "النظرية الحركية", "النظرية الكمية"],
+      "correct": "النظرية الحركية"
+    },
+    {
+      "q": "ما هي الافتراضات الأساسية للنظرية الحركية للغازات؟",
+      "options": ["الجزيئات كبيرة الحجم", "الجزيئات في حالة سكون", "الجزيئات في حركة عشوائية", "الجزيئات تتجاذب بقوة"],
+      "correct": "الجزيئات في حركة عشوائية"
+    },
+    {
+      "q": "ما هو الغاز المثالي؟",
+      "options": ["غاز يطيع قوانين الغازات تحت جميع الظروف", "غاز لا يطيع قوانين الغازات", "غاز موجود في الطبيعة", "غاز له حجم جزيئات كبير"],
+      "correct": "غاز يطيع قوانين الغازات تحت جميع الظروف"
+    },
+    {
+      "q": "ما هي درجة الحرارة الحرجة؟",
+      "options": ["أعلى درجة حرارة يمكن عندها تسييل الغاز", "أدنى درجة حرارة يمكن عندها تسييل الغاز", "درجة حرارة غليان السائل", "درجة حرارة انصهار الصلب"],
+      "correct": "أعلى درجة حرارة يمكن عندها تسييل الغاز"
+    },
+    {
+      "q": "ما هو الضغط البخاري؟",
+      "options": ["ضغط البخار عند نقطة الغليان", "ضغط البخار عند نقطة الانصهار", "ضغط البخار عند حالة التوازن مع السائل", "ضغط البخار في الفراغ"],
+      "correct": "ضغط البخار عند حالة التوازن مع السائل"
+    },
+    {
+      "q": "متى يغلي السائل؟",
+      "options": ["عندما يصبح ضغطه البخاري مساوياً للضغط الجوي", "عندما تصل درجة حرارته إلى 100°C", "عندما يتبخر كلياً", "عندما يتحول إلى غاز"],
+      "correct": "عندما يصبح ضغطه البخاري مساوياً للضغط الجوي"
+    },
+    {
+      "q": "ما هو الصفر المطلق؟",
+      "options": ["0°C", "-273°C", "-100°C", "273°C"],
+      "correct": "-273°C"
+    },
+    {
+      "q": "ما هي وحدة قياس درجة الحرارة في النظام الدولي؟",
+      "options": ["السيليزية", "الفهرنهايت", "الكلفن", "الرانكين"],
+      "correct": "الكلفن"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي نسبة الغازات الأخرى (باستثناء النيتروجين والأكسجين) في الغلاف الجوي؟",
+      "options": ["حوالي 1%", "حوالي 5%", "حوالي 10%", "حوالي 20%"],
+      "correct": "حوالي 1%"
+    },
+    {
+      "q": "كم سنتيمتر مكعب في 1 ملليلتر؟",
+      "options": ["1 cm³", "10 cm³", "100 cm³", "1000 cm³"],
+      "correct": "1 cm³"
+    },
+    {
+      "q": "كيف يحول 800 cm³ إلى لتر؟",
+      "options": ["0.8 L", "8 L", "80 L", "800 L"],
+      "correct": "0.8 L"
+    },
+    {
+      "q": "كيف تحول 27°C إلى كلفن؟",
+      "options": ["300 K", "273 K", "246 K", "327 K"],
+      "correct": "300 K"
+    },
+    {
+      "q": "كيف تحول -13°C إلى كلفن؟",
+      "options": ["286 K", "260 K", "273 K", "300 K"],
+      "correct": "260 K"
+    },
+    {
+      "q": "ما هي وحدة قياس الضغط في النظام الدولي؟",
+      "options": ["الباسكال", "التور", "الجو", "البار"],
+      "correct": "الباسكال"
+    },
+    {
+      "q": "كم تورر في 1 atm؟",
+      "options": ["76 Torr", "760 Torr", "7600 Torr", "7.6 Torr"],
+      "correct": "760 Torr"
+    },
+    {
+      "q": "كيف تحول 688 Torr إلى atm؟",
+      "options": ["0.905 atm", "1.105 atm", "0.688 atm", "1.000 atm"],
+      "correct": "0.905 atm"
+    },
+    {
+      "q": "إذا كان حجم غاز 50 L عند ضغط 1 atm، فما حجمه عند ضغط 0.9 atm؟",
+      "options": ["45 L", "55.6 L", "50 L", "60 L"],
+      "correct": "55.6 L"
+    },
+    {
+      "q": "إذا كان حجم غاز 1 L عند ضغط 1 atm، فما ضغطه عندما يصبح حجمه 0.5 L؟",
+      "options": ["0.5 atm", "1 atm", "2 atm", "1.5 atm"],
+      "correct": "2 atm"
+    },
+    {
+      "q": "إذا كان حجم بالون 4 L عند 27°C، فما حجمه عند 0°C؟",
+      "options": ["3.64 L", "4 L", "4.5 L", "3 L"],
+      "correct": "3.64 L"
+    },
+    {
+      "q": "إذا كان ضغط علبة معطر جو 3 atm عند 17°C، فما ضغطها عند 187°C؟",
+      "options": ["4.75 atm", "3 atm", "5.5 atm", "6 atm"],
+      "correct": "4.75 atm"
+    },
+    {
+      "q": "ما هو حجم فقاعة هواء حجمها 2.1 mL عند ضغط 6.4 atm و8°C عندما تصل إلى السطح عند ضغط 1 atm و25°C؟",
+      "options": ["14.25 mL", "2.1 mL", "10 mL", "20 mL"],
+      "correct": "14.25 mL"
+    },
+    {
+      "q": "ما هو عدد مولات غاز NO حجمه 5.6 L في الظروف القياسية؟",
+      "options": ["0.25 mol", "0.5 mol", "1 mol", "2 mol"],
+      "correct": "0.25 mol"
+    },
+    {
+      "q": "ما هي كثافة الهيدرازين (N₂H₄) في الظروف القياسية؟",
+      "options": ["1.43 g/L", "2.86 g/L", "0.71 g/L", "3.2 g/L"],
+      "correct": "1.43 g/L"
+    },
+    {
+      "q": "ما هو عدد مولات عينة غاز حجمها 700 mL عند ضغط 0.8 atm و27°C؟",
+      "options": ["0.023 mol", "0.046 mol", "0.012 mol", "0.035 mol"],
+      "correct": "0.023 mol"
+    },
+    {
+      "q": "ما هي كتلة غاز في وعاء حجمه 3 L عند 27°C وضغط 5.46 atm إذا كانت كتلته المولية 44 g/mol؟",
+      "options": ["29.3 g", "58.6 g", "14.65 g", "44 g"],
+      "correct": "29.3 g"
+    },
+    {
+      "q": "ما هي الكتلة المولية لغاز كتلته 0.6 g وحجمه 500 mL عند 227°C وضغط 748 Torr؟",
+      "options": ["50 g/mol", "100 g/mol", "25 g/mol", "75 g/mol"],
+      "correct": "50 g/mol"
+    },
+    {
+      "q": "عند أي درجة حرارة تشغل عينة غاز كتلتها 0.31 g وكتلتها المولية 32 g/mol حجماً 0.23 L تحت ضغط 1.17 atm؟",
+      "options": ["339 K", "300 K", "273 K", "400 K"],
+      "correct": "339 K"
+    },
+    {
+      "q": "إذا كان خليط يحتوي على 4.46 mol نيون و0.74 mol أرجون و2.15 mol زينون، فما الضغط الجزئي للنيون إذا كان الضغط الكلي 2 atm؟",
+      "options": ["1.214 atm", "0.607 atm", "0.200 atm", "0.586 atm"],
+      "correct": "1.214 atm"
+    },
+    {
+      "q": "ما هي كتلة غاز الأكسجين المجموع بازاحة الماء إذا كان حجمه 128 mL عند 24°C وضغط 762.4 mmHg وضغط بخار الماء 22.4 mmHg؟",
+      "options": ["0.164 g", "0.328 g", "0.082 g", "0.246 g"],
+      "correct": "0.164 g"
+    },
+    {
+      "q": "ما هو الضغط الكلي لخليط يحتوي على 0.4 g هيليوم و3.2 g أكسجين و14 g نتروجين في دورق حجمه 2 L عند 7°C؟",
+      "options": ["8.036 atm", "4.018 atm", "16.072 atm", "2.009 atm"],
+      "correct": "8.036 atm"
+    },
+    {
+      "q": "ما هو معدل انتشار غاز الهيدروجين مقارنة بغاز الأكسجين؟",
+      "options": ["4 أسرع", "2 أسرع", "8 أسرع", "16 أسرع"],
+      "correct": "4 أسرع"
+    },
+    {
+      "q": "إذا كان معدل انتشار غاز الميثان 1.5 L/min، فما معدل انتشار غاز الهيدروجين؟",
+      "options": ["6 L/min", "3 L/min", "1.5 L/min", "4.5 L/min"],
+      "correct": "6 L/min"
+    },
+    {
+      "q": "ما هو الزمن اللازم لانتشار 2 L من غاز الكلور إذا كان زمن انتشار نفس الحجم من غاز الأكسجين 32 ثانية؟",
+      "options": ["45.25 ثانية", "22.63 ثانية", "90.5 ثانية", "16 ثانية"],
+      "correct": "45.25 ثانية"
+    },
+    {
+      "q": "ما هي الكتلة المولية لغاز إذا كان معدل انتشاره 0.5 من معدل انتشار غاز الهيدروجين؟",
+      "options": ["8 g/mol", "4 g/mol", "16 g/mol", "32 g/mol"],
+      "correct": "8 g/mol"
+    },
+    {
+      "q": "ما هو معدل انتشار غاز ثاني أكسيد الكربون مقارنة بغاز النيتروجين؟",
+      "options": ["0.8 أسرع", "1.25 أسرع", "0.8 أبطأ", "1.25 أبطأ"],
+      "correct": "0.8 أبطأ"
+    },
+    {
+      "q": "ما هو معدل انتشار غاز الأمونيا مقارنة بغاز كلوريد الهيدروجين؟",
+      "options": ["1.5 أسرع", "1.5 أبطأ", "2 أسرع", "2 أبطأ"],
+      "correct": "1.5 أسرع"
+    },
+    {
+      "q": "ما هو معدل انتشار غاز البروبان مقارنة بغاز الميثان؟",
+      "options": ["0.5 أسرع", "0.5 أبطأ", "2 أسرع", "4 أسرع"],
+      "correct": "0.5 أبطأ"
+    },
+    {
+      "q": "ما هو معدل انتشار غاز ثاني أكسيد الكبريت مقارنة بغاز الأوزون؟",
+      "options": ["1.2 أسرع", "1.2 أبطأ", "0.8 أسرع", "0.8 أبطأ"],
+      "correct": "0.8 أبطأ"
+    },
+    {
+      "q": "ما هو معدل انتشار غاز الهيليوم مقارنة بغاز النيون؟",
+      "options": ["2.24 أسرع", "2.24 أبطأ", "1.58 أسرع", "1.58 أبطأ"],
+      "correct": "2.24 أسرع"
+    },
+    {
+      "q": "ما هو معدل انتشار غاز كبريتيد الهيدروجين مقارنة بغاز الأكسجين؟",
+      "options": ["0.5 أسرع", "0.5 أبطأ", "1.4 أسرع", "1.4 أبطأ"],
+      "correct": "0.5 أبطأ"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي قيمة الثابت العام للغازات (R) بوحدة J/mol.K؟",
+      "options": ["0.082", "8.314", "1.987", "62.36"],
+      "correct": "8.314"
+    },
+    {
+      "q": "ما هي قيمة الثابت العام للغازات (R) بوحدة cal/mol.K؟",
+      "options": ["0.082", "8.314", "1.987", "62.36"],
+      "correct": "1.987"
+    },
+    {
+      "q": "ما هي قيمة الثابت العام للغازات (R) بوحدة L.Torr/mol.K؟",
+      "options": ["0.082", "8.314", "1.987", "62.36"],
+      "correct": "62.36"
+    },
+    {
+      "q": "ما هو قانون الغازات الحقيقية؟",
+      "options": ["PV = nRT", "(P + a(n/V)²)(V - nb) = nRT", "PV = constant", "V/T = constant"],
+      "correct": "(P + a(n/V)²)(V - nb) = nRT"
+    },
+    {
+      "q": "ما هي معادلة فان دير فالس؟",
+      "options": ["PV = nRT", "(P + a(n/V)²)(V - nb) = nRT", "P₁V₁ = P₂V₂", "V₁/T₁ = V₂/T₂"],
+      "correct": "(P + a(n/V)²)(V - nb) = nRT"
+    },
+    {
+      "q": "ما هو معامل 'a' في معادلة فان دير فالس؟",
+      "options": ["معامل تصحيح للجذب بين الجزيئات", "معامل تصحيح لحجم الجزيئات", "معامل التمدد", "معامل الانضغاط"],
+      "correct": "معامل تصحيح للجذب بين الجزيئات"
+    },
+    {
+      "q": "ما هو معامل 'b' في معادلة فان دير فالس؟",
+      "options": ["معامل تصحيح للجذب بين الجزيئات", "معامل تصحيح لحجم الجزيئات", "معامل التمدد", "معامل الانضغاط"],
+      "correct": "معامل تصحيح لحجم الجزيئات"
+    },
+    {
+      "q": "ما هو عامل الانضغاط (Z)؟",
+      "options": ["نسبة PV/RT", "نسبة RT/PV", "نسبة P/V", "نسبة V/T"],
+      "correct": "نسبة PV/RT"
+    },
+    {
+      "q": "ماذا يعني عامل الانضغاط Z > 1؟",
+      "options": ["الغاز مثالي", "الغاز حقيقي مع تنافر سائد", "الغاز حقيقي مع تجاذب سائد", "الغاز في حالة حرجة"],
+      "correct": "الغاز حقيقي مع تنافر سائد"
+    },
+    {
+      "q": "ماذا يعني عامل الانضغاط Z < 1؟",
+      "options": ["الغاز مثالي", "الغاز حقيقي مع تنافر سائد", "الغاز حقيقي مع تجاذب سائد", "الغاز في حالة حرجة"],
+      "correct": "الغاز حقيقي مع تجاذب سائد"
+    },
+    {
+      "q": "ما هي درجة الحرارة التي يصبح عندها سلوك الغاز أقرب إلى المثالي؟",
+      "options": ["درجة الحرارة الحرجة", "درجة حرارة بويل", "درجة حرارة الانصهار", "درجة حرارة الغليان"],
+      "correct": "درجة حرارة بويل"
+    },
+    {
+      "q": "ما هي درجة حرارة بويل؟",
+      "options": ["الدرجة التي يصبح عندها Z = 1 لجميع الضغوط", "الدرجة التي يصبح عندها Z > 1", "الدرجة التي يصبح عندها Z < 1", "الدرجة الحرجة"],
+      "correct": "الدرجة التي يصبح عندها Z = 1 لجميع الضغوط"
+    },
+    {
+      "q": "ما هو قانون دالتون للضغوط الجزئية؟",
+      "options": ["P_total = P₁ + P₂ + P₃ + ...", "P₁ = X₁P_total", "V_total = V₁ + V₂ + V₃ + ...", "T_total = T₁ + T₂ + T₃ + ..."],
+      "correct": "P_total = P₁ + P₂ + P₃ + ..."
+    },
+    {
+      "q": "ما هو قانون أفوجادرو؟",
+      "options": ["V ∝ n عند ثبوت P و T", "P ∝ n عند ثبوت V و T", "V ∝ T عند ثبوت P و n", "P ∝ T عند ثبوت V و n"],
+      "correct": "V ∝ n عند ثبوت P و T"
+    },
+    {
+      "q": "ما هو قانون شارل؟",
+      "options": ["V ∝ T عند ثبوت P و n", "P ∝ T عند ثبوت V و n", "V ∝ 1/P عند ثبوت T و n", "P ∝ 1/V عند ثبوت T و n"],
+      "correct": "V ∝ T عند ثبوت P و n"
+    },
+    {
+      "q": "ما هو قانون بويل؟",
+      "options": ["V ∝ T عند ثبوت P و n", "P ∝ T عند ثبوت V و n", "V ∝ 1/P عند ثبوت T و n", "P ∝ 1/V عند ثبوت T و n"],
+      "correct": "V ∝ 1/P عند ثبوت T و n"
+    },
+    {
+      "q": "ما هو قانون غاي لوساك؟",
+      "options": ["V ∝ T عند ثبوت P و n", "P ∝ T عند ثبوت V و n", "V ∝ 1/P عند ثبوت T و n", "P ∝ 1/V عند ثبوت T و n"],
+      "correct": "P ∝ T عند ثبوت V و n"
+    },
+    {
+      "q": "ما هو القانون العام للغازات؟",
+      "options": ["P₁V₁/T₁ = P₂V₂/T₂", "PV = nRT", "P_total = ΣP_i", "r₁/r₂ = √(M₂/M₁)"],
+      "correct": "P₁V₁/T₁ = P₂V₂/T₂"
+    },
+    {
+      "q": "ما هو قانون الغاز المثالي؟",
+      "options": ["P₁V₁/T₁ = P₂V₂/T₂", "PV = nRT", "P_total = ΣP_i", "r₁/r₂ = √(M₂/M₁)"],
+      "correct": "PV = nRT"
+    },
+    {
+      "q": "ما هو قانون كراهام للانتشار؟",
+      "options": ["P₁V₁/T₁ = P₂V₂/T₂", "PV = nRT", "P_total = ΣP_i", "r₁/r₂ = √(M₂/M₁)"],
+      "correct": "r₁/r₂ = √(M₂/M₁)"
+    },
+    {
+      "q": "ما هو قانون الضغوط الجزئية؟",
+      "options": ["P₁V₁/T₁ = P₂V₂/T₂", "PV = nRT", "P_total = ΣP_i", "r₁/r₂ = √(M₂/M₁)"],
+      "correct": "P_total = ΣP_i"
+    },
+    {
+      "q": "ما هي الصيغة العامة للضغط الجزئي؟",
+      "options": ["P_i = X_i P_total", "P_i = n_i RT/V", "P_i = (n_i/Σn_i) P_total", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "ما هي الصيغة العامة للكسر المولي؟",
+      "options": ["X_i = n_i / Σn_i", "X_i = P_i / P_total", "X_i = V_i / V_total", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "ما هو الحجم المولي للغاز المثالي في الظروف القياسية؟",
+      "options": ["22.4 L/mol", "24.5 L/mol", "20.0 L/mol", "25.0 L/mol"],
+      "correct": "22.4 L/mol"
+    },
+    {
+      "q": "ما هو الحجم المولي للغاز المثالي عند 25°C و 1 atm؟",
+      "options": ["22.4 L/mol", "24.5 L/mol", "20.0 L/mol", "25.0 L/mol"],
+      "correct": "24.5 L/mol"
+    },
+    {
+      "q": "ما هي كثافة غاز الأكسجين في الظروف القياسية؟",
+      "options": ["1.43 g/L", "1.25 g/L", "1.00 g/L", "0.09 g/L"],
+      "correct": "1.43 g/L"
+    },
+    {
+      "q": "ما هي كثافة غاز النيتروجين في الظروف القياسية؟",
+      "options": ["1.25 g/L", "1.43 g/L", "1.00 g/L", "0.09 g/L"],
+      "correct": "1.25 g/L"
+    },
+    {
+      "q": "ما هي كثافة غاز الهيدروجين في الظروف القياسية؟",
+      "options": ["0.09 g/L", "0.18 g/L", "0.36 g/L", "0.72 g/L"],
+      "correct": "0.09 g/L"
+    },
+    {
+      "q": "ما هي كثافة غاز ثاني أكسيد الكربون في الظروف القياسية؟",
+      "options": ["1.96 g/L", "1.43 g/L", "1.25 g/L", "0.09 g/L"],
+      "correct": "1.96 g/L"
+    },
+    {
+      "q": "ما هي كثافة غاز الهيليوم في الظروف القياسية؟",
+      "options": ["0.18 g/L", "0.09 g/L", "0.36 g/L", "0.72 g/L"],
+      "correct": "0.18 g/L"
+    },
+    {
+      "q": "ما هي كثافة غاز الميثان في الظروف القياسية؟",
+      "options": ["0.71 g/L", "0.36 g/L", "0.18 g/L", "1.43 g/L"],
+      "correct": "0.71 g/L"
+    },
+    {
+      "q": "ما هي كثافة غاز النيون في الظروف القياسية؟",
+      "options": ["0.90 g/L", "0.45 g/L", "0.18 g/L", "1.43 g/L"],
+      "correct": "0.90 g/L"
+    },
+    {
+      "q": "ما هي كثافة غاز الأرجون في الظروف القياسية؟",
+      "options": ["1.78 g/L", "0.89 g/L", "0.45 g/L", "1.43 g/L"],
+      "correct": "1.78 g/L"
+    }
+  ]
+},
+
+                // نهاية أسئلة الفصل الثاني
+                // بداية أسئلة الفصل الثالث
+               {
+  "id": 3,
+  "silver": [
+    {
+      "q": "ما هي الطريقة المختصرة للتعبير عن تفاعل كيميائي باستخدام الرموز والصيغ؟",
+      "options": ["المعادلة الكيميائية", "الصيغة الجزيئية", "الرمز الكيميائي", "التفاعل الكيميائي"],
+      "correct": "المعادلة الكيميائية"
+    },
+    {
+      "q": "ماذا يمثل الرمز (s) في المعادلة الكيميائية؟",
+      "options": ["المادة الصلبة", "المادة السائلة", "المادة الغازية", "المحلول المائي"],
+      "correct": "المادة الصلبة"
+    },
+    {
+      "q": "ماذا يمثل الرمز (l) في المعادلة الكيميائية؟",
+      "options": ["المادة الصلبة", "المادة السائلة", "المادة الغازية", "المحلول المائي"],
+      "correct": "المادة السائلة"
+    },
+    {
+      "q": "ماذا يمثل الرمز (g) في المعادلة الكيميائية؟",
+      "options": ["المادة الصلبة", "المادة السائلة", "المادة الغازية", "المحلول المائي"],
+      "correct": "المادة الغازية"
+    },
+    {
+      "q": "ماذا يمثل الرمز (aq) في المعادلة الكيميائية؟",
+      "options": ["المادة الصلبة", "المادة السائلة", "المادة الغازية", "المحلول المائي"],
+      "correct": "المحلول المائي"
+    },
+    {
+      "q": "ماذا يعني رمز Δ فوق سهم التفاعل؟",
+      "options": ["تسخين المواد", "استخدام عامل مساعد", "تكون راسب", "تكون غاز"],
+      "correct": "تسخين المواد"
+    },
+    {
+      "q": "ما هو قانون حفظ الكتلة؟",
+      "options": ["مجموع كتل المواد المتفاعلة يساوي مجموع كتل المواد الناتجة", "الكتلة لا تفنى ولا تستحدث", "الكتلة تتناسب طردياً مع الحجم", "الكتلة تزداد مع الزمن"],
+      "correct": "مجموع كتل المواد المتفاعلة يساوي مجموع كتل المواد الناتجة"
+    },
+    {
+      "q": "ما هي المعلومات التي تعطيها المعادلة الكيميائية الموزونة؟",
+      "options": ["طبيعة المواد المتفاعلة والناتجة", "العدد النسبي للجزيئات", "العدد النسبي للمولات", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "كم جزيئاً من NH3 يتكون من تفاعل جزيء واحد من N2 مع 3 جزيئات من H2؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "2"
+    },
+    {
+      "q": "ما هي النسبة بين عدد جزيئات N2 إلى H2 في تفاعل تكوين الأمونيا؟",
+      "options": ["1:1", "1:2", "1:3", "2:3"],
+      "correct": "1:3"
+    },
+    {
+      "q": "ما هي النسبة بين عدد جزيئات N2 إلى NH3 في تفاعل تكوين الأمونيا؟",
+      "options": ["1:1", "1:2", "1:3", "2:3"],
+      "correct": "1:2"
+    },
+    {
+      "q": "ما هي النسبة بين عدد جزيئات H2 إلى NH3 في تفاعل تكوين الأمونيا؟",
+      "options": ["1:1", "1:2", "3:2", "2:3"],
+      "correct": "3:2"
+    },
+    {
+      "q": "كم مولاً من H2 يتفاعل مع مول واحد من N2 لتكوين الأمونيا؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "3"
+    },
+    {
+      "q": "كم مولاً من NH3 يتكون من تفاعل مول واحد من N2 مع 3 مولات من H2؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "2"
+    },
+    {
+      "q": "ما هي كتلة مول واحد من N2؟ (الكتلة الذرية: N=14)",
+      "options": ["14g", "28g", "32g", "44g"],
+      "correct": "28g"
+    },
+    {
+      "q": "ما هي كتلة مول واحد من H2؟ (الكتلة الذرية: H=1)",
+      "options": ["1g", "2g", "3g", "4g"],
+      "correct": "2g"
+    },
+    {
+      "q": "ما هي كتلة مول واحد من NH3؟ (الكتل الذرية: N=14, H=1)",
+      "options": ["15g", "17g", "19g", "21g"],
+      "correct": "17g"
+    },
+    {
+      "q": "ما حجم مول واحد من أي غاز في الظروف القياسية (STP)?",
+      "options": ["22.4L", "24.4L", "26.4L", "28.4L"],
+      "correct": "22.4L"
+    },
+    {
+      "q": "ما حجم 3 مولات من الغاز في الظروف القياسية؟",
+      "options": ["22.4L", "44.8L", "67.2L", "89.6L"],
+      "correct": "67.2L"
+    },
+    {
+      "q": "ما هو القانون المستخدم لحساب عدد المولات من الكتلة؟",
+      "options": ["n = m/M", "n = V/22.4", "n = PV/RT", "n = M/m"],
+      "correct": "n = m/M"
+    },
+    {
+      "q": "ما هو القانون المستخدم لحساب كتلة المادة من عدد المولات؟",
+      "options": ["m = n/M", "m = n × M", "m = V × M", "m = n × V"],
+      "correct": "m = n × M"
+    },
+    {
+      "q": "ما هو القانون المستخدم لحساب حجم الغاز من عدد المولات في الظروف القياسية؟",
+      "options": ["V = n/22.4", "V = n × 22.4", "V = m × 22.4", "V = n × M"],
+      "correct": "V = n × 22.4"
+    },
+    {
+      "q": "ما هي الخطوة الأولى في الحسابات باستخدام المعادلات الكيميائية؟",
+      "options": ["حساب عدد المولات من الكتلة", "كتابة المعادلة الموزونة", "تحديد المادة المحددة", "حساب النسبة المئوية للناتج"],
+      "correct": "كتابة المعادلة الموزونة"
+    },
+    {
+      "q": "ما هي النسبة المولية بين Na و H2 في التفاعل: 2Na + 2H2O → 2NaOH + H2؟",
+      "options": ["1:1", "2:1", "1:2", "2:2"],
+      "correct": "2:1"
+    },
+    {
+      "q": "كم مولاً من H2 ينتج من تفاعل 0.145 mol من Na حسب التفاعل: 2Na + 2H2O → 2NaOH + H2؟",
+      "options": ["0.0725 mol", "0.145 mol", "0.290 mol", "0.435 mol"],
+      "correct": "0.0725 mol"
+    },
+    {
+      "q": "كم مولاً من NaCl ينتج من تفاعل 3.4 mol من Cl2 مع الصوديوم حسب التفاعل: 2Na + Cl2 → 2NaCl؟",
+      "options": ["3.4 mol", "6.8 mol", "10.2 mol", "13.6 mol"],
+      "correct": "6.8 mol"
+    },
+    {
+      "q": "كم مولاً من Na2O ينتج من تفاعل 4.8 mol من Na حسب التفاعل: 4Na + O2 → 2Na2O؟",
+      "options": ["1.2 mol", "2.4 mol", "4.8 mol", "9.6 mol"],
+      "correct": "2.4 mol"
+    },
+    {
+      "q": "ما هي الخطوات الثلاث لحساب كتل المواد من المعادلات الكيميائية؟",
+      "options": ["حساب المولات → النسبة المولية → حساب الكتلة", "حساب الكتلة → النسبة المولية → حساب المولات", "النسبة المولية → حساب المولات → حساب الكتلة", "حساب الكتلة → حساب المولات → النسبة المولية"],
+      "correct": "حساب المولات → النسبة المولية → حساب الكتلة"
+    },
+    {
+      "q": "ما هي الكتلة المولية لـ C8H18؟ (C=12, H=1)",
+      "options": ["100 g/mol", "114 g/mol", "128 g/mol", "142 g/mol"],
+      "correct": "114 g/mol"
+    },
+    {
+      "q": "كم جراماً من CO2 تنتج من احتراق 500g من C8H18 حسب التفاعل: 2C8H18 + 25O2 → 16CO2 + 18H2O؟",
+      "options": ["1545g", "2000g", "2500g", "3000g"],
+      "correct": "1545g"
+    },
+    {
+      "q": "ما هي الكتلة المولية لـ NO2؟ (N=14, O=16)",
+      "options": ["30 g/mol", "38 g/mol", "46 g/mol", "54 g/mol"],
+      "correct": "46 g/mol"
+    }
+  ],
+  "gold": [
+    {
+      "q": "كم جراماً من HNO3 تنتج من تفاعل 1500g من NO2 حسب التفاعل: 4NO2 + O2 + 2H2O → 4HNO3؟",
+      "options": ["2054g", "2250g", "2450g", "2650g"],
+      "correct": "2054g"
+    },
+    {
+      "q": "كم مولاً من O2 ينتج من تسخين 1.65g من KClO3 حسب التفاعل: 2KClO3 → 2KCl + 3O2؟ (K=39, Cl=35.5, O=16)",
+      "options": ["0.01 mol", "0.02 mol", "0.03 mol", "0.04 mol"],
+      "correct": "0.02 mol"
+    },
+    {
+      "q": "ما هي المادة المتفاعلة المحددة للناتج؟",
+      "options": ["المادة التي تستهلك كلياً في التفاعل", "المادة التي تبقى بعد انتهاء التفاعل", "المادة التي تحدد كمية الناتج", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "في التفاعل: N2 + 3H2 → 2NH3، إذا خلطنا 2mol من N2 مع 3mol من H2، ما هي المادة المحددة؟",
+      "options": ["N2", "H2", "NH3", "لا يوجد مادة محددة"],
+      "correct": "لا يوجد مادة محددة"
+    },
+    {
+      "q": "في التفاعل: N2 + 3H2 → 2NH3، إذا خلطنا 2mol من N2 مع 2mol من H2، ما هي المادة المحددة؟",
+      "options": ["N2", "H2", "NH3", "لا يوجد مادة محددة"],
+      "correct": "H2"
+    },
+    {
+      "q": "في التفاعل: Ti + 2Cl2 → TiCl4، إذا خلطنا 1.8mol من Ti مع 3.2mol من Cl2، ما هي المادة المحددة؟",
+      "options": ["Ti", "Cl2", "TiCl4", "لا يوجد مادة محددة"],
+      "correct": "Cl2"
+    },
+    {
+      "q": "كم مولاً من TiCl4 ينتج من تفاعل 1.8mol من Ti مع 3.2mol من Cl2 حسب التفاعل: Ti + 2Cl2 → TiCl4؟",
+      "options": ["1.6 mol", "1.8 mol", "3.2 mol", "4.0 mol"],
+      "correct": "1.6 mol"
+    },
+    {
+      "q": "في التفاعل: 2Na + Cl2 → 2NaCl، إذا خلطنا 11.2mol من Na مع 3.2mol من Cl2، ما هي المادة المحددة؟",
+      "options": ["Na", "Cl2", "NaCl", "لا يوجد مادة محددة"],
+      "correct": "Cl2"
+    },
+    {
+      "q": "كم مولاً من NaCl ينتج من تفاعل 11.2mol من Na مع 3.2mol من Cl2 حسب التفاعل: 2Na + Cl2 → 2NaCl؟",
+      "options": ["3.2 mol", "6.4 mol", "11.2 mol", "22.4 mol"],
+      "correct": "6.4 mol"
+    },
+    {
+      "q": "ما هي الخطوات الثلاث لحساب حجوم الغازات من المعادلات الكيميائية؟",
+      "options": ["حساب المولات → النسبة المولية → حساب الحجم", "حساب الحجم → النسبة المولية → حساب المولات", "النسبة المولية → حساب المولات → حساب الحجم", "حساب الحجم → حساب المولات → النسبة المولية"],
+      "correct": "حساب المولات → النسبة المولية → حساب الحجم"
+    },
+    {
+      "q": "ما هو القانون العام للغازات؟",
+      "options": ["PV = nRT", "PT = nRV", "VT = nRP", "Pn = RTV"],
+      "correct": "PV = nRT"
+    },
+    {
+      "q": "ما قيمة ثابت الغازات R؟",
+      "options": ["0.0821 L.atm/mol.K", "0.0831 L.atm/mol.K", "0.0841 L.atm/mol.K", "0.0851 L.atm/mol.K"],
+      "correct": "0.0821 L.atm/mol.K"
+    },
+    {
+      "q": "ما حجم NO2 الناتج من تفاعل 34L من O2 مع NO حسب التفاعل: 2NO + O2 → 2NO2؟ (جميع الحجوم في STP)",
+      "options": ["34L", "68L", "102L", "136L"],
+      "correct": "68L"
+    },
+    {
+      "q": "ما حجم O2 الناتج من تسخين 3.5mol من KNO3 حسب التفاعل: 2KNO3 → 2KNO2 + O2؟ (في STP)",
+      "options": ["22.4L", "39.2L", "44.8L", "67.2L"],
+      "correct": "39.2L"
+    },
+    {
+      "q": "كم مولاً من Cu ينتج من تفاعل 4250mL من H2 مع CuO حسب التفاعل: CuO + H2 → Cu + H2O؟ (في STP)",
+      "options": ["0.19 mol", "0.38 mol", "0.57 mol", "0.76 mol"],
+      "correct": "0.19 mol"
+    },
+    {
+      "q": "ما حجم O2 المتحرر من تفكك 0.4mol من KClO3 عند 27°C وضغط 760 torr حسب التفاعل: 2KClO3 → 2KCl + 3O2؟",
+      "options": ["9.84L", "14.76L", "19.68L", "24.60L"],
+      "correct": "14.76L"
+    },
+    {
+      "q": "ما هو الناتج النظري؟",
+      "options": ["الكمية المحسوبة من المعادلة", "الكمية المنتجة عملياً", "الكمية المتبقية بعد التفاعل", "الكمية المتفاعلة"],
+      "correct": "الكمية المحسوبة من المعادلة"
+    },
+    {
+      "q": "ما هو الناتج الفعلي؟",
+      "options": ["الكمية المحسوبة من المعادلة", "الكمية المنتجة عملياً", "الكمية المتبقية بعد التفاعل", "الكمية المتفاعلة"],
+      "correct": "الكمية المنتجة عملياً"
+    },
+    {
+      "q": "ما هي أسباب اختلاف الناتج الفعلي عن الناتج النظري؟",
+      "options": ["عدم اكتمال التفاعل", "تفاعلات جانبية", "فقدان بعض الناتج", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "كيف تحسب النسبة المئوية للناتج؟",
+      "options": ["(الناتج الفعلي/الناتج النظري) × 100%", "(الناتج النظري/الناتج الفعلي) × 100%", "(الناتج الفعلي - الناتج النظري) × 100%", "(الناتج النظري - الناتج الفعلي) × 100%"],
+      "correct": "(الناتج الفعلي/الناتج النظري) × 100%"
+    },
+    {
+      "q": "إذا كان الناتج النظري 50g والناتج الفعلي 45g، فما هي النسبة المئوية للناتج؟",
+      "options": ["80%", "85%", "90%", "95%"],
+      "correct": "90%"
+    },
+    {
+      "q": "إذا كان الناتج النظري 120g والنسبة المئوية للناتج 75%، فما هو الناتج الفعلي؟",
+      "options": ["80g", "85g", "90g", "95g"],
+      "correct": "90g"
+    },
+    {
+      "q": "إذا كان الناتج الفعلي 63g والنسبة المئوية للناتج 70%، فما هو الناتج النظري؟",
+      "options": ["80g", "85g", "90g", "95g"],
+      "correct": "90g"
+    },
+    {
+      "q": "ما هو التفاعل الذي تكون فيه النسبة المئوية للناتج 100%؟",
+      "options": ["تفاعل كامل", "تفاعل غير كامل", "تفاعل جانبي", "تفاعل عكسي"],
+      "correct": "تفاعل كامل"
+    },
+    {
+      "q": "ما هي العوامل التي تؤثر على النسبة المئوية للناتج؟",
+      "options": ["درجة الحرارة", "الضغط", "تركيز المواد", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "كم جراماً من NaCl ينتج نظرياً من تفاعل 23g من Na مع 35.5g من Cl2؟",
+      "options": ["46g", "58.5g", "64g", "72g"],
+      "correct": "58.5g"
+    },
+    {
+      "q": "إذا نتج فعلياً 52g من NaCl من تفاعل 23g من Na مع 35.5g من Cl2، فما هي النسبة المئوية للناتج؟",
+      "options": ["85%", "87%", "89%", "91%"],
+      "correct": "89%"
+    },
+    {
+      "q": "كم جراماً من Al2O3 ينتج نظرياً من تفاعل 54g من Al مع O2؟ (Al=27, O=16)",
+      "options": ["102g", "108g", "114g", "120g"],
+      "correct": "102g"
+    },
+    {
+      "q": "إذا نتج فعلياً 95g من Al2O3 من تفاعل 54g من Al مع O2، فما هي النسبة المئوية للناتج؟",
+      "options": ["91%", "93%", "95%", "97%"],
+      "correct": "93%"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "كم جراماً من Fe ينتج نظرياً من اختزال 160g من Fe2O3 بالكربون؟ (Fe=56, O=16)",
+      "options": ["56g", "84g", "112g", "140g"],
+      "correct": "112g"
+    },
+    {
+      "q": "إذا نتج فعلياً 100g من Fe من اختزال 160g من Fe2O3، فما هي النسبة المئوية للناتج؟",
+      "options": ["85%", "87%", "89%", "91%"],
+      "correct": "89%"
+    },
+    {
+      "q": "كم جراماً من CaO ينتج نظرياً من تسخين 200g من CaCO3؟ (Ca=40, C=12, O=16)",
+      "options": ["56g", "84g", "112g", "140g"],
+      "correct": "112g"
+    },
+    {
+      "q": "إذا نتج فعلياً 100g من CaO من تسخين 200g من CaCO3، فما هي النسبة المئوية للناتج؟",
+      "options": ["85%", "87%", "89%", "91%"],
+      "correct": "89%"
+    },
+    {
+      "q": "كم جراماً من NH3 ينتج نظرياً من تفاعل 28g من N2 مع 6g من H2؟",
+      "options": ["17g", "28g", "34g", "51g"],
+      "correct": "34g"
+    },
+    {
+      "q": "إذا نتج فعلياً 30g من NH3 من تفاعل 28g من N2 مع 6g من H2، فما هي النسبة المئوية للناتج؟",
+      "options": ["85%", "88%", "91%", "94%"],
+      "correct": "88%"
+    },
+    {
+      "q": "ما هي كمية الحرارة المنطلقة أو الممتصة في التفاعل الكيميائي؟",
+      "options": ["التغير في المحتوى الحراري", "التغير في الإنتروبي", "التغير في الطاقة الحرة", "التغير في الضغط"],
+      "correct": "التغير في المحتوى الحراري"
+    },
+    {
+      "q": "ما هو رمز التغير في المحتوى الحراري؟",
+      "options": ["ΔH", "ΔS", "ΔG", "ΔT"],
+      "correct": "ΔH"
+    },
+    {
+      "q": "ماذا يعني ΔH السالب؟",
+      "options": ["تفاعل طارد للحرارة", "تفاعل ماص للحرارة", "تفاعل متعادل", "تفاعل انعكاسي"],
+      "correct": "تفاعل طارد للحرارة"
+    },
+    {
+      "q": "ماذا يعني ΔH الموجب؟",
+      "options": ["تفاعل طارد للحرارة", "تفاعل ماص للحرارة", "تفاعل متعادل", "تفاعل انعكاسي"],
+      "correct": "تفاعل ماص للحرارة"
+    },
+    {
+      "q": "ما هو التفاعل الطارد للحرارة؟",
+      "options": ["تفاعل تنطلق منه حرارة", "تفاعل يمتص حرارة", "تفاعل لا يتغير في درجة الحرارة", "تفاعل ينطلق منه ضوء"],
+      "correct": "تفاعل تنطلق منه حرارة"
+    },
+    {
+      "q": "ما هو التفاعل الماص للحرارة؟",
+      "options": ["تفاعل تنطلق منه حرارة", "تفاعل يمتص حرارة", "تفاعل لا يتغير في درجة الحرارة", "تفاعل ينطلق منه ضوء"],
+      "correct": "تفاعل يمتص حرارة"
+    },
+    {
+      "q": "ما هي أمثلة التفاعلات الطاردة للحرارة؟",
+      "options": ["احتراق الوقود", "تفاعلات التعادل", "تنفس الخلايا", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "ما هي أمثلة التفاعلات الماصة للحرارة؟",
+      "options": ["التمثيل الضوئي", "تبخر الماء", "تفكك المركبات", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "كيف تقاس كمية الحرارة في التفاعلات الكيميائية؟",
+      "options": ["باستخدام المسعر", "باستخدام الميزان", "باستخدام الماصة", "باستخدام السحاحة"],
+      "correct": "باستخدام المسعر"
+    },
+    {
+      "q": "ما هي وحدة قياس الحرارة في النظام الدولي؟",
+      "options": ["الجول", "الكالوري", "السعر الحراري", "الواط"],
+      "correct": "الجول"
+    },
+    {
+      "q": "ما هي العلاقة بين الجول والكالوري؟",
+      "options": ["1 cal = 4.184 J", "1 J = 4.184 cal", "1 cal = 0.4184 J", "1 J = 0.4184 cal"],
+      "correct": "1 cal = 4.184 J"
+    },
+    {
+      "q": "ما هي السعة الحرارية للمسعر؟",
+      "options": ["كمية الحرارة اللازمة لرفع درجة حرارة المسعر 1°C", "كمية الحرارة المنطلقة من التفاعل", "كمية الحرارة الممتصة من التفاعل", "كمية الحرارة اللازمة لتبخير الماء"],
+      "correct": "كمية الحرارة اللازمة لرفع درجة حرارة المسعر 1°C"
+    },
+    {
+      "q": "كيف تحسب كمية الحرارة المنطلقة من التفاعل؟",
+      "options": ["q = m × c × ΔT", "q = V × c × ΔT", "q = n × c × ΔT", "q = P × c × ΔT"],
+      "correct": "q = m × c × ΔT"
+    },
+    {
+      "q": "ما هو التغير في المحتوى الحراري لتكوين مول واحد من المركب من عناصره؟",
+      "options": ["حرارة التكوين القياسية", "حرارة الاحتراق", "حرارة التفكك", "حرارة التعادل"],
+      "correct": "حرارة التكوين القياسية"
+    },
+    {
+      "q": "ما هو رمز حرارة التكوين القياسية؟",
+      "options": ["ΔH°f", "ΔH°c", "ΔH°d", "ΔH°n"],
+      "correct": "ΔH°f"
+    },
+    {
+      "q": "ما هي قيمة ΔH°f للعناصر في حالتها القياسية؟",
+      "options": ["صفر", "واحد", "سالب", "موجب"],
+      "correct": "صفر"
+    },
+    {
+      "q": "كيف تحسب التغير في المحتوى الحراري للتفاعل من حرارة التكوين؟",
+      "options": ["ΔH = ΣΔH°f(نواتج) - ΣΔH°f(متفاعلات)", "ΔH = ΣΔH°f(متفاعلات) - ΣΔH°f(نواتج)", "ΔH = ΣΔH°f(نواتج) + ΣΔH°f(متفاعلات)", "ΔH = ΣΔH°f(متفاعلات) + ΣΔH°f(نواتج)"],
+      "correct": "ΔH = ΣΔH°f(نواتج) - ΣΔH°f(متفاعلات)"
+    },
+    {
+      "q": "إذا كانت ΔH°f لـ CO2 = -393.5 kJ/mol و ΔH°f لـ H2O = -285.8 kJ/mol، فما هي حرارة احتراق الميثان؟",
+      "options": ["-890.3 kJ/mol", "-802.3 kJ/mol", "-726.3 kJ/mol", "-654.3 kJ/mol"],
+      "correct": "-890.3 kJ/mol"
+    },
+    {
+      "q": "ما هو قانون هس؟",
+      "options": ["التغير في المحتوى الحراري ثابت بغض النظر عن المسار", "التغير في المحتوى الحراري يعتمد على المسار", "التغير في المحتوى الحراري يتناسب مع عدد الخطوات", "التغير في المحتوى الحراري عكسي مع عدد الخطوات"],
+      "correct": "التغير في المحتوى الحراري ثابت بغض النظر عن المسار"
+    },
+    {
+      "q": "ما هي تطبيقات قانون هس؟",
+      "options": ["حساب حرارة التفاعلات التي يصعب قياسها", "حساب حرارة التكوين", "حساب حرارة الاحتراق", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "كيف تحسب التغير في المحتوى الحراري باستخدام قانون هس؟",
+      "options": ["ΔH = ΣΔH(تفاعلات مباشرة) - ΣΔH(تفاعلات عكسية)", "ΔH = ΣΔH(تفاعلات عكسية) - ΣΔH(تفاعلات مباشرة)", "ΔH = ΣΔH(جميع التفاعلات)", "ΔH = متوسط ΔH لجميع التفاعلات"],
+      "correct": "ΔH = ΣΔH(تفاعلات مباشرة) - ΣΔH(تفاعلات عكسية)"
+    },
+    {
+      "q": "ما هو التغير في المحتوى الحراري لتحويل مول واحد من المادة الصلبة إلى سائلة؟",
+      "options": ["حرارة الانصهار", "حرارة التبخر", "حرارة التسامي", "حرارة التكثف"],
+      "correct": "حرارة الانصهار"
+    },
+    {
+      "q": "ما هو التغير في المحتوى الحراري لتحويل مول واحد من المادة السائلة إلى غازية؟",
+      "options": ["حرارة الانصهار", "حرارة التبخر", "حرارة التسامي", "حرارة التكثف"],
+      "correct": "حرارة التبخر"
+    },
+    {
+      "q": "ما هي حرارة الانصهار للماء؟",
+      "options": ["6.01 kJ/mol", "40.7 kJ/mol", "44.0 kJ/mol", "51.1 kJ/mol"],
+      "correct": "6.01 kJ/mol"
+    },
+    {
+      "q": "ما هي حرارة التبخر للماء؟",
+      "options": ["6.01 kJ/mol", "40.7 kJ/mol", "44.0 kJ/mol", "51.1 kJ/mol"],
+      "correct": "40.7 kJ/mol"
+    },
+    {
+      "q": "كم كيلوجول من الحرارة تلزم لصهر 180g من الجليد؟ (حرارة انصهار الماء = 6.01 kJ/mol)",
+      "options": ["30.05 kJ", "60.10 kJ", "90.15 kJ", "120.20 kJ"],
+      "correct": "60.10 kJ"
+    },
+    {
+      "q": "كم كيلوجول من الحرارة تلزم لتبخير 90g من الماء؟ (حرارة تبخر الماء = 40.7 kJ/mol)",
+      "options": ["101.75 kJ", "122.10 kJ", "142.45 kJ", "162.80 kJ"],
+      "correct": "203.50 kJ"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الثالث
+                // بداية أسئلة الفصل الرابع
+                {
+                    id: 4,
+                    "silver": [
+    {
+      "q": "ما هي المركبات العضوية؟",
+      "options": ["مركبات تحتوي على الكربون والهيدروجين", "مركبات لا تحتوي على الكربون", "مركبات معدنية فقط", "مركبات تحتوي على الأكسجين فقط"],
+      "correct": "مركبات تحتوي على الكربون والهيدروجين"
+    },
+    {
+      "q": "ما هو القانون العام للألكانات؟",
+      "options": ["CnH2n+2", "CnH2n", "CnH2n-2", "CnHn"],
+      "correct": "CnH2n+2"
+    },
+    {
+      "q": "ما أبسط مركب في الألكانات؟",
+      "options": ["الميثان", "الإيثان", "البروبان", "البيوتان"],
+      "correct": "الميثان"
+    },
+    {
+      "q": "ما عدد ذرات الكربون في البيوتان؟",
+      "options": ["4", "5", "6", "3"],
+      "correct": "4"
+    },
+    {
+      "q": "ما هي الصيغة الجزيئية للبروبان؟",
+      "options": ["C3H8", "C3H6", "C3H4", "C3H10"],
+      "correct": "C3H8"
+    },
+    {
+      "q": "ما نوع الروابط في المركبات العضوية؟",
+      "options": ["تساهمية", "أيونية", "هيدروجينية", "معدنية"],
+      "correct": "تساهمية"
+    },
+    {
+      "q": "ما هي الهيدروكربونات؟",
+      "options": ["مركبات من الكربون والهيدروجين فقط", "مركبات تحتوي على الأكسجين", "مركبات تحتوي على النيتروجين", "مركبات معدنية"],
+      "correct": "مركبات من الكربون والهيدروجين فقط"
+    },
+    {
+      "q": "ما هو التصنيف الأساسي للهيدروكربونات؟",
+      "options": ["مشبعة وغير مشبعة", "قلوية وحمضية", "عضوية وغير عضوية", "قطبية وغير قطبية"],
+      "correct": "مشبعة وغير مشبعة"
+    },
+    {
+      "q": "ما هي الألكينات؟",
+      "options": ["هيدروكربونات غير مشبعة برابطة مزدوجة", "هيدروكربونات مشبعة", "مركبات تحتوي على أكسجين", "مركبات عطرية"],
+      "correct": "هيدروكربونات غير مشبعة برابطة مزدوجة"
+    },
+    {
+      "q": "ما القانون العام للألكينات؟",
+      "options": ["CnH2n", "CnH2n+2", "CnH2n-2", "CnHn"],
+      "correct": "CnH2n"
+    },
+    {
+      "q": "ما أبسط مركب في الألكينات؟",
+      "options": ["الإيثيلين", "البروبيلين", "البيوتيلين", "الميثان"],
+      "correct": "الإيثيلين"
+    },
+    {
+      "q": "ما هي الصيغة الجزيئية للإيثيلين؟",
+      "options": ["C2H4", "C2H6", "C2H2", "C2H8"],
+      "correct": "C2H4"
+    },
+    {
+      "q": "ما هي الألكاينات؟",
+      "options": ["هيدروكربونات غير مشبعة برابطة ثلاثية", "هيدروكربونات مشبعة", "مركبات تحتوي على نيتروجين", "مركبات عطرية"],
+      "correct": "هيدروكربونات غير مشبعة برابطة ثلاثية"
+    },
+    {
+      "q": "ما القانون العام للألكاينات؟",
+      "options": ["CnH2n-2", "CnH2n", "CnH2n+2", "CnHn"],
+      "correct": "CnH2n-2"
+    },
+    {
+      "q": "ما أبسط مركب في الألكاينات؟",
+      "options": ["الأسيتيلين", "البروباين", "البيوتاين", "الميثان"],
+      "correct": "الأسيتيلين"
+    },
+    {
+      "q": "ما هي الصيغة الجزيئية للأسيتيلين؟",
+      "options": ["C2H2", "C2H4", "C2H6", "C2H8"],
+      "correct": "C2H2"
+    },
+    {
+      "q": "ما هي المتسلسلة المتشاكلة؟",
+      "options": ["مجموعة مركبات متشابهة في الخواص وتختلف بوحدة CH2", "مركبات مختلفة تمامًا", "مركبات غير عضوية", "مركبات عطرية"],
+      "correct": "مجموعة مركبات متشابهة في الخواص وتختلف بوحدة CH2"
+    },
+    {
+      "q": "ما هي ظاهرة التشكل (الايزوميرية)؟",
+      "options": ["وجود مركبات بنفس الصيغة الجزيئية ولكن بتركيب مختلف", "اختلاف الصيغة الجزيئية", "تشابه كامل في الخواص", "عدم وجود اختلاف"],
+      "correct": "وجود مركبات بنفس الصيغة الجزيئية ولكن بتركيب مختلف"
+    },
+    {
+      "q": "كم متشكل للبيوتان C4H10؟",
+      "options": ["2", "3", "4", "1"],
+      "correct": "2"
+    },
+    {
+      "q": "ما هي تسمية IUPAC؟",
+      "options": ["نظام التسمية الدولي للمركبات العضوية", "تسمية قديمة", "تسمية عشوائية", "تسمية غير معتمدة"],
+      "correct": "نظام التسمية الدولي للمركبات العضوية"
+    },
+    {
+      "q": "ما المجموعة الناتجة من إزالة ذرة هيدروجين من الألكان؟",
+      "options": ["مجموعة الألكيل", "مجموعة الهيدروكسيل", "مجموعة الكربونيل", "مجموعة الأمين"],
+      "correct": "مجموعة الألكيل"
+    },
+    {
+      "q": "ما الصيغة العامة لمجموعة الألكيل؟",
+      "options": ["CnH2n+1", "CnH2n", "CnH2n-1", "CnHn"],
+      "correct": "CnH2n+1"
+    },
+    {
+      "q": "ما اسم مجموعة CH3-؟",
+      "options": ["ميثيل", "إيثيل", "بروبيل", "بيوتيل"],
+      "correct": "ميثيل"
+    },
+    {
+      "q": "ما اسم مجموعة C2H5-؟",
+      "options": ["إيثيل", "ميثيل", "بروبيل", "بيوتيل"],
+      "correct": "إيثيل"
+    },
+    {
+      "q": "كيف تصنف ذرات الكربون في المركبات العضوية؟",
+      "options": ["أولي، ثانوي، ثالثي، رابعي", "حمضي، قلوي، متعادل", "قطبي، غير قطبي", "مشبع، غير مشبع"],
+      "correct": "أولي، ثانوي، ثالثي، رابعي"
+    },
+    {
+      "q": "ما هي ذرة الكربون الأولية؟",
+      "options": ["ترتبط بذرة كربون واحدة", "ترتبط بذرتي كربون", "ترتبط بثلاث ذرات كربون", "ترتبط بأربع ذرات كربون"],
+      "correct": "ترتبط بذرة كربون واحدة"
+    },
+    {
+      "q": "ما هي الخواص الفيزيائية للألكانات؟",
+      "options": ["غير قطبية، لا تذوب في الماء", "قطبية، تذوب في الماء", "شديدة التفاعل", "صلبة دائمًا"],
+      "correct": "غير قطبية، لا تذوب في الماء"
+    },
+    {
+      "q": "كيف تتغير درجة غليان الألكانات؟",
+      "options": ["تزداد بزيادة الكتلة المولية", "تقل بزيادة الكتلة المولية", "ثابتة", "غير منتظمة"],
+      "correct": "تزداد بزيادة الكتلة المولية"
+    },
+    {
+      "q": "ما هي تفاعلات الاستبدال في الألكانات؟",
+      "options": ["استبدال ذرة هيدروجين بذرة أخرى", "إضافة ذرات", "إزالة ذرات", "تكسير الروابط"],
+      "correct": "استبدال ذرة هيدروجين بذرة أخرى"
+    },
+    {
+      "q": "ما العامل المساعد في تفاعل الاستبدال بالكلور؟",
+      "options": ["ضوء الشمس", "الحرارة فقط", "الضغط فقط", "الماء"],
+      "correct": "ضوء الشمس"
+    },
+    {
+      "q": "ما ناتج تفاعل الميثان مع الكلور؟",
+      "options": ["كلوروميثان", "دي كلوروميثان", "كلوروفورم", "جميع ما سبق"],
+      "correct": "جميع ما سبق"
+    },
+    {
+      "q": "ما هو التكسير الحراري؟",
+      "options": ["تفكك الألكانات بالحرارة", "إضافة الهيدروجين", "أكسدة المركبات", "تبلمر المركبات"],
+      "correct": "تفكك الألكانات بالحرارة"
+    },
+    {
+      "q": "كيف يحضر الميثان في المختبر؟",
+      "options": ["تسخين خلات الصوديوم مع هيدروكسيد الصوديوم", "تسخين الإيثان", "أكسدة الميثانول", "اختزال ثاني أكسيد الكربون"],
+      "correct": "تسخين خلات الصوديوم مع هيدروكسيد الصوديوم"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي قاعدة ماركونيكوف؟",
+      "options": ["الإضافة إلى ذرة الكربون الأكثر هيدروجينًا", "الإضافة إلى ذرة الكربون الأقل هيدروجينًا", "الإضافة العشوائية", "الإضافة إلى الأكسجين"],
+      "correct": "الإضافة إلى ذرة الكربون الأكثر هيدروجينًا"
+    },
+    {
+      "q": "ما ناتج إضافة HBr إلى البروبين؟",
+      "options": ["2-برومو بروبان", "1-برومو بروبان", "برومو الإيثان", "برومو الميثان"],
+      "correct": "2-برومو بروبان"
+    },
+    {
+      "q": "كيف تتم إضافة الهيدروجين إلى الألكينات؟",
+      "options": ["بوجود عامل مساعد مثل النيكل", "بدون عامل مساعد", "بوجود الماء", "بوجود الحمض"],
+      "correct": "بوجود عامل مساعد مثل النيكل"
+    },
+    {
+      "q": "ما ناتج إضافة الهيدروجين إلى الإيثيلين؟",
+      "options": ["الإيثان", "الميثان", "البروبان", "البيوتان"],
+      "correct": "الإيثان"
+    },
+    {
+      "q": "كيف تكشف عن الرابطة المزدوجة؟",
+      "options": ["باستخدام ماء البروم", "باستخدام لهب", "باستخدام الماء", "باستخدام الحمض"],
+      "correct": "باستخدام ماء البروم"
+    },
+    {
+      "q": "ما هو البوليمر؟",
+      "options": ["جزيء كبير يتكون من وحدات متكررة", "جزيء صغير", "مركب غير عضوي", "مركب عطري"],
+      "correct": "جزيء كبير يتكون من وحدات متكررة"
+    },
+    {
+      "q": "ما هو البولي إيثيلين؟",
+      "options": ["بوليمر من الإيثيلين", "بوليمر من البروبيلين", "مركب عطري", "مركب غير مشبع"],
+      "correct": "بوليمر من الإيثيلين"
+    },
+    {
+      "q": "كيف يحضر الإيثيلين من الكحول؟",
+      "options": ["بسحب الماء من كحول الإيثيل", "بأكسدة الإيثان", "بإضافة الهيدروجين", "بالتكسير الحراري"],
+      "correct": "بسحب الماء من كحول الإيثيل"
+    },
+    {
+      "q": "ما العامل المستخدم في سحب الماء من الكحول؟",
+      "options": ["حمض الكبريتيك المركز", "هيدروكسيد الصوديوم", "الماء", "الكلور"],
+      "correct": "حمض الكبريتيك المركز"
+    },
+    {
+      "q": "ما هي الألكاينات؟",
+      "options": ["هيدروكربونات برابطة ثلاثية", "هيدروكربونات برابطة مزدوجة", "هيدروكربونات مشبعة", "مركبات تحتوي على الأكسجين"],
+      "correct": "هيدروكربونات برابطة ثلاثية"
+    },
+    {
+      "q": "ما هي الخواص الكيميائية للألكاينات؟",
+      "options": ["تخضع للإضافة والتشكل", "غير نشطة", "قلوية", "حمضية"],
+      "correct": "تخضع للإضافة والتشكل"
+    },
+    {
+      "q": "كيف تتم إضافة الهيدروجين إلى الأسيتيلين؟",
+      "options": ["على مرحلتين", "مرحلة واحدة", "بدون تفاعل", "بالتكسير"],
+      "correct": "على مرحلتين"
+    },
+    {
+      "q": "ما ناتج الإضافة الكاملة للهيدروجين إلى الأسيتيلين؟",
+      "options": ["الإيثان", "الإيثيلين", "الميثان", "البروبان"],
+      "correct": "الإيثان"
+    },
+    {
+      "q": "كيف تتم إضافة الهالوجين إلى الألكاينات؟",
+      "options": ["بشكل تدريجي", "دفعة واحدة", "لا تتم", "بوجود الماء"],
+      "correct": "بشكل تدريجي"
+    },
+    {
+      "q": "ما هي الاستيليدات؟",
+      "options": ["أملاح الألكاينات", "أملاح الألكانات", "أملاح الألكينات", "أملاح غير عضوية"],
+      "correct": "أملاح الألكاينات"
+    },
+    {
+      "q": "كيف يحضر الأسيتيلين؟",
+      "options": ["من كربيد الكالسيوم والماء", "من الميثان", "من الإيثان", "من البروبان"],
+      "correct": "من كربيد الكالسيوم والماء"
+    },
+    {
+      "q": "ما هي الصيغة الكيميائية لكربيد الكالسيوم؟",
+      "options": ["CaC2", "CaCO3", "CaO", "CaCl2"],
+      "correct": "CaC2"
+    },
+    {
+      "q": "ما هو العامل المؤكسد المستخدم في تمييز الألكينات؟",
+      "options": ["برمنجنات البوتاسيوم", "هيدروكسيد الصوديوم", "حمض الهيدروكلوريك", " الماء"],
+      "correct": "برمنجنات البوتاسيوم"
+    },
+    {
+      "q": "ما هو ناتج أكسدة الإيثيلين ببرمنجنات البوتاسيوم؟",
+      "options": ["إيثيلين جلايكول", "الإيثان", "الميثان", "ثاني أكسيد الكربون"],
+      "correct": "إيثيلين جلايكول"
+    },
+    {
+      "q": "ما هي الهدرجة؟",
+      "options": ["إضافة الهيدروجين", "إضافة الأكسجين", "إضافة الكلور", "إضافة النيتروجين"],
+      "correct": "إضافة الهيدروجين"
+    },
+    {
+      "q": "ما العامل المساعد في هدرجة الألكينات؟",
+      "options": ["النيكل", "الحمض", "القاعدة", "الماء"],
+      "correct": "النيكل"
+    },
+    {
+      "q": "ما هي الهلجنة؟",
+      "options": ["إضافة الهالوجين", "إضافة الهيدروجين", "إضافة الأكسجين", "إضافة النيتروجين"],
+      "correct": "إضافة الهالوجين"
+    },
+    {
+      "q": "ما ناتج إضافة الكلور إلى الإيثيلين؟",
+      "options": ["1,2-ثنائي كلورو إيثان", "كلورو إيثان", "كلوروفورم", "رابع كلوريد الكربون"],
+      "correct": "1,2-ثنائي كلورو إيثان"
+    },
+    {
+      "q": "ما هي البلمرة؟",
+      "options": ["اتحاد الجزيئات الصغيرة لتكوين جزيء كبير", "تفكك الجزيئات الكبيرة", "أكسدة المركبات", "اختزال المركبات"],
+      "correct": "اتحاد الجزيئات الصغيرة لتكوين جزيء كبير"
+    },
+    {
+      "q": "ما نوع بلمرة الإيثيلين؟",
+      "options": ["بلمرة إضافة", "بلمرة تكثيف", "بلمرة أكسدة", "بلمرة اختزال"],
+      "correct": "بلمرة إضافة"
+    },
+    {
+      "q": "ما هو التكسير الحفزي؟",
+      "options": ["تفكك الهيدروكربونات بوجود عامل حفاز", "تفكك بدون عامل حفاز", "إضافة الهيدروجين", "أكسدة المركبات"],
+      "correct": "تفكك الهيدروكربونات بوجود عامل حفاز"
+    },
+    {
+      "q": "ما أهمية التكسير الحفزي؟",
+      "options": ["إنتاج بنزين عالي الأوكتان", "إنتاج الميثان", "إنتاج الأسيتيلين", "إنتاج الإيثانول"],
+      "correct": "إنتاج بنزين عالي الأوكتان"
+    },
+    {
+      "q": "ما هو الإصلاح الحفزي؟",
+      "options": ["تحسين جودة البنزين", "تكسير الهيدروكربونات", "إنتاج الأسيتيلين", "إنتاج الميثانول"],
+      "correct": "تحسين جودة البنزين"
+    },
+    {
+      "q": "ما هو الأوكتان؟",
+      "options": ["مقياس لجودة البنزين", "نوع من الهيدروكربونات", "مركب عطري", "مركب غير مشبع"],
+      "correct": "مقياس لجودة البنزين"
+    },
+    {
+      "q": "ما هو رقم الأوكتان؟",
+      "options": ["مقياس مقاومة البنزين للانفجار", "مقياس الكثافة", "مقياس اللزوجة", "مقياس الذوبانية"],
+      "correct": "مقياس مقاومة البنزين للانفجار"
+    },
+    {
+      "q": "ما هي الإضافات التي ترفع رقم الأوكتان؟",
+      "options": ["رباعي إيثيل الرصاص", "الماء", "الأكسجين", "النيتروجين"],
+      "correct": "رباعي إيثيل الرصاص"
+    },
+    {
+      "q": "ما هي مشتقات الهيدروكربونات؟",
+      "options": ["مركبات ناتجة من استبدال الهيدروجين بمجموعات وظيفية", "هيدروكربونات نقية", "مركبات غير عضوية", "أملاح معدنية"],
+      "correct": "مركبات ناتجة من استبدال الهيدروجين بمجموعات وظيفية"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي الكيمياء الفراغية؟",
+      "options": ["دراسة الترتيب الفراغي للذرات", "دراسة التفاعلات فقط", "دراسة الخواص الفيزيائية فقط", "دراسة التسمية"],
+      "correct": "دراسة الترتيب الفراغي للذرات"
+    },
+    {
+      "q": "ما هو المتشكل الهندسي؟",
+      "options": ["متشكلات تختلف في ترتيب الذرات في الفراغ", "متشكلات لها نفس التركيب", "مركبات مختلفة", "مركبات غير عضوية"],
+      "correct": "متشكلات تختلف في ترتيب الذرات في الفراغ"
+    },
+    {
+      "q": "ما هو التشكل cis-trans؟",
+      "options": ["نوع من المتشكلات الهندسية", "نوع من المتشكلات التركيبية", "نوع من التفاعلات", "نوع من المجموعات الوظيفية"],
+      "correct": "نوع من المتشكلات الهندسية"
+    },
+    {
+      "q": "ما الفرق بين cis و trans؟",
+      "options": ["ترتيب المجموعات حول الرابطة المزدوجة", "عدد الذرات", "نوع الذرات", "الكتلة المولية"],
+      "correct": "ترتيب المجموعات حول الرابطة المزدوجة"
+    },
+    {
+      "q": "ما هي الخاصية البصرية؟",
+      "options": ["قدرة المركب على تدوير مستوى الضوء المستقطب", "لون المركب", "رائحة المركب", "كثافة المركب"],
+      "correct": "قدرة المركب على تدوير مستوى الضوء المستقطب"
+    },
+    {
+      "q": "ما هي الإنانتيومرات؟",
+      "options": ["صورة مرآة لبعضهما غير متطابقة", "مركبات متطابقة", "مركبات مختلفة تمامًا", "مركبات غير فعالة ضوئيًا"],
+      "correct": "صورة مرآة لبعضهما غير متطابقة"
+    },
+    {
+      "q": "ما هو الكيرال؟",
+      "options": ["جزيء لا يطابق صورة مرآته", "جزيء يطابق صورة مرآته", "جزيء متماثل", "جزيء بسيط"],
+      "correct": "جزيء لا يطابق صورة مرآته"
+    },
+    {
+      "q": "ما هو الكاربانيون؟",
+      "options": ["أيون كربون سالب الشحنة", "أيون كربون موجب الشحنة", "ذرة كربون متعادلة", "جذر حر"],
+      "correct": "أيون كربون سالب الشحنة"
+    },
+    {
+      "q": "ما هو الكربوكاتيون؟",
+      "options": ["أيون كربون موجب الشحنة", "أيون كربون سالب الشحنة", "ذرة كربون متعادلة", "جذر حر"],
+      "correct": "أيون كربون موجب الشحنة"
+    },
+    {
+      "q": "ما هي الرابطة باي؟",
+      "options": ["رابطة جانبية في الرابطة المزدوجة", "رابطة سيغما", "رابطة أيونية", "رابطة هيدروجينية"],
+      "correct": "رابطة جانبية في الرابطة المزدوجة"
+    },
+    {
+      "q": "ما هي الرابطة سيغما؟",
+      "options": ["رابطة قوية على الخط الواصل بين الذرتين", "رابطة ضعيفة", "رابطة جانبية", "رابطة أيونية"],
+      "correct": "رابطة قوية على الخط الواصل بين الذرتين"
+    },
+    {
+      "q": "ما هي الزاوية بين الروابط في الكربون sp3؟",
+      "options": ["109.5°", "120°", "180°", "90°"],
+      "correct": "109.5°"
+    },
+    {
+      "q": "ما هي الزاوية بين الروابط في الكربون sp2؟",
+      "options": ["120°", "109.5°", "180°", "90°"],
+      "correct": "120°"
+    },
+    {
+      "q": "ما هي الزاوية بين الروابط في الكربون sp؟",
+      "options": ["180°", "120°", "109.5°", "90°"],
+      "correct": "180°"
+    },
+    {
+      "q": "ما هي التوتوميرية؟",
+      "options": ["تحول بين متشكلين يختلفان في وضع ذرة هيدروجين", "تحول بين مركبات مختلفة", "تحول غير ممكن", "تحول أكسدة"],
+      "correct": "تحول بين متشكلين يختلفان في وضع ذرة هيدروجين"
+    },
+    {
+      "q": "ما هي كيمياء الكم؟",
+      "options": ["دراسة التركيب الإلكتروني باستخدام ميكانيكا الكم", "دراسة التفاعلات فقط", "دراسة الخواص الفيزيائية", "دراسة التسمية"],
+      "correct": "دراسة التركيب الإلكتروني باستخدام ميكانيكا الكم"
+    },
+    {
+      "q": "ما هي المدارات الجزيئية؟",
+      "options": ["مناطق في الجزيء حيث توجد الإلكترونات", "مناطق فارغة", "مناطق في النواة", "مناطق بين الجزيئات"],
+      "correct": "مناطق في الجزيء حيث توجد الإلكترونات"
+    },
+    {
+      "q": "ما هي نظرية HOMO-LUMO؟",
+      "options": ["نظرية المدارات الجزيئية الأعلى إشغالاً والأقل إشغالاً", "نظرية التفاعلات", "نظرية الخواص", "نظرية التسمية"],
+      "correct": "نظرية المدارات الجزيئية الأعلى إشغالاً والأقل إشغالاً"
+    },
+    {
+      "q": "ما هي آلية التفاعل؟",
+      "options": ["الخطوات التفصيلية للتفاعل", "الناتج النهائي فقط", "المتفاعلات فقط", "الظروف فقط"],
+      "correct": "الخطوات التفصيلية للتفاعل"
+    },
+    {
+      "q": "ما هي حركية التفاعل؟",
+      "options": ["دراسة سرعة التفاعل", "دراسة نواتج التفاعل", "دراسة ميكانيكية التفاعل", "دراسة توازن التفاعل"],
+      "correct": "دراسة سرعة التفاعل"
+    },
+    {
+      "q": "ما هو ثابت السرعة؟",
+      "options": ["ثابت يحدد سرعة التفاعل", "ثابت للتوازن", "ثابت للذوبانية", "ثابت للكثافة"],
+      "correct": "ثابت يحدد سرعة التفاعل"
+    },
+    {
+      "q": "ما هي رتبة التفاعل؟",
+      "options": ["مجموع أس التركيز في قانون السرعة", "عدد المتفاعلات", "عدد النواتج", "نوع العامل المساعد"],
+      "correct": "مجموع أس التركيز في قانون السرعة"
+    },
+    {
+      "q": "ما هي طاقة التنشيط؟",
+      "options": ["أقل طاقة لبدء التفاعل", "طاقة النواتج", "طاقة المتفاعلات", "طاقة التوازن"],
+      "correct": "أقل طاقة لبدء التفاعل"
+    },
+    {
+      "q": "ما هو العامل الحفاز؟",
+      "options": ["مادة تزيد سرعة التفاعل دون أن تستهلك", "مادة تستهلك في التفاعل", "مادة تبطئ التفاعل", "مادة توقف التفاعل"],
+      "correct": "مادة تزيد سرعة التفاعل دون أن تستهلك"
+    },
+    {
+      "q": "ما هي الكيمياء الخضراء؟",
+      "options": ["كيمياء صديقة للبيئة", "كيمياء النباتات", "كيمياء اللون الأخضر", "كيمياء غير عضوية"],
+      "correct": "كيمياء صديقة للبيئة"
+    },
+    {
+      "q": "ما هي مبادئ الكيمياء الخضراء؟",
+      "options": ["منع النفايات، تصميم مواد أقل سمية", "إنتاج أكثر نفايات", "استخدام مواد أكثر سمية", "تجاهل البيئة"],
+      "correct": "منع النفايات، تصميم مواد أقل سمية"
+    },
+    {
+      "q": "ما هي كيمياء البوليمرات؟",
+      "options": ["دراسة الجزيئات الكبيرة المتكررة", "دراسة الجزيئات الصغيرة", "دراسة المركبات غير العضوية", "دراسة الأملاح"],
+      "correct": "دراسة الجزيئات الكبيرة المتكررة"
+    },
+    {
+      "q": "ما هو البوليمر المتشابك؟",
+      "options": ["بوليمر ذو روابط متقاطعة", "بوليمر خطي", "بوليمر متفرع", "مونومر"],
+      "correct": "بوليمر ذو روابط متقاطعة"
+    },
+    {
+      "q": "ما هي البوليمرات الذكية؟",
+      "options": ["بوليمرات تستجيب للمؤثرات الخارجية", "بوليمرات عادية", "بوليمرات غير فعالة", "مونومرات"],
+      "correct": "بوليمرات تستجيب للمؤثرات الخارجية"
+    },
+    {
+      "q": "ما هي تقنية النانو؟",
+      "options": ["تكنولوجيا التعامل مع المواد في المقياس النانوي", "تكنولوجيا المقياس الكبير", "تكنولوجيا الكيمياء العضوية فقط", "تكنولوجيا غير عضوية"],
+      "correct": "تكنولوجيا التعامل مع المواد في المقياس النانوي"
+    },
+    {
+      "q": "ما هي الجسيمات النانوية؟",
+      "options": ["جسيمات بحجم 1-100 نانومتر", "جسيمات بحجم مليمتر", "جسيمات بحجم متر", "جسيمات غير مرئية"],
+      "correct": "جسيمات بحجم 1-100 نانومتر"
+    },
+    {
+      "q": "ما هي تطبيقات الجسيمات النانوية؟",
+      "options": ["الطب، الإلكترونيات، الطاقة", "البناء فقط", "الزراعة فقط", "لا يوجد تطبيقات"],
+      "correct": "الطب، الإلكترونيات، الطاقة"
+    },
+    {
+      "q": "ما هي كيمياء الحالة الصلبة؟",
+      "options": ["دراسة المواد في الحالة الصلبة", "دراسة السوائل فقط", "دراسة الغازات فقط", "دراسة البلازما"],
+      "correct": "دراسة المواد في الحالة الصلبة"
+    },
+    {
+      "q": "ما هي البلورات السائلة؟",
+      "options": ["مواد بين الحالة الصلبة والسائلة", "مواد صلبة فقط", "مواد سائلة فقط", "مواد غازية"],
+      "correct": "مواد بين الحالة الصلبة والسائلة"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الرابع
+                // بداية أسئلة الفصل الخامس
+                {
+                    id: 5,
+                   "silver": [
+    {
+      "q": "ما هي المركبات العضوية؟",
+      "options": ["مركبات الكربون", "مركبات الفلزات", "مركبات الأملاح", "مركبات الأحماض"],
+      "correct": "مركبات الكربون"
+    },
+    {
+      "q": "ما هو العنصر الأساسي في المركبات العضوية؟",
+      "options": ["الهيدروجين", "الأكسجين", "الكربون", "النيتروجين"],
+      "correct": "الكربون"
+    },
+    {
+      "q": "ما نوع الروابط السائدة في المركبات العضوية؟",
+      "options": ["أيونية", "تساهمية", "هيدروجينية", "فلزية"],
+      "correct": "تساهمية"
+    },
+    {
+      "q": "ما هي الخاصية التي تميز المركبات العضوية عن غير العضوية؟",
+      "options": ["الذوبان في الماء", "قابلية الاشتعال", "التوصيل الكهربائي", "الصلابة"],
+      "correct": "قابلية الاشتعال"
+    },
+    {
+      "q": "ما هو أبسط مركب هيدروكربوني؟",
+      "options": ["الإيثان", "الإيثيلين", "الميثان", "البروبان"],
+      "correct": "الميثان"
+    },
+    {
+      "q": "ما هي الصيغة الجزيئية للميثان؟",
+      "options": ["CH4", "C2H6", "C3H8", "C4H10"],
+      "correct": "CH4"
+    },
+    {
+      "q": "ما هي الصيغة العامة للألكانات؟",
+      "options": ["CnH2n", "CnH2n+2", "CnH2n-2", "CnHn"],
+      "correct": "CnH2n+2"
+    },
+    {
+      "q": "ما هو عدد ذرات الكربون في البيوتان؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "4"
+    },
+    {
+      "q": "ما هي تسمية IUPAC لنظام التسمية في الكيمياء العضوية؟",
+      "options": ["النظام الدولي", "النظام الأمريكي", "النظام الأوروبي", "النظام العربي"],
+      "correct": "النظام الدولي"
+    },
+    {
+      "q": "ما هي الهيدروكربونات؟",
+      "options": ["مركبات الكربون والهيدروجين", "مركبات الكربون والأكسجين", "مركبات الكربون والنيتروجين", "مركبات الكربون والكبريت"],
+      "correct": "مركبات الكربون والهيدروجين"
+    },
+    {
+      "q": "ما هي الألكينات؟",
+      "options": ["هيدروكربونات مشبعة", "هيدروكربونات غير مشبعة", "مركبات عطرية", "مركبات حلقية"],
+      "correct": "هيدروكربونات غير مشبعة"
+    },
+    {
+      "q": "ما هي الرابطة المميزة في الألكينات؟",
+      "options": ["أحادية", "ثنائية", "ثلاثية", "أيونية"],
+      "correct": "ثنائية"
+    },
+    {
+      "q": "ما هي الصيغة العامة للألكينات؟",
+      "options": ["CnH2n", "CnH2n+2", "CnH2n-2", "CnHn"],
+      "correct": "CnH2n"
+    },
+    {
+      "q": "ما هو أبسط ألكين؟",
+      "options": ["الميثان", "الإيثان", "الإيثيلين", "البروبيلين"],
+      "correct": "الإيثيلين"
+    },
+    {
+      "q": "ما هي الصيغة الجزيئية للإيثيلين؟",
+      "options": ["CH4", "C2H4", "C2H6", "C3H6"],
+      "correct": "C2H4"
+    },
+    {
+      "q": "ما هي الألكاينات؟",
+      "options": ["هيدروكربونات مشبعة", "هيدروكربونات غير مشبعة", "مركبات عطرية", "مركبات حلقية"],
+      "correct": "هيدروكربونات غير مشبعة"
+    },
+    {
+      "q": "ما هي الرابطة المميزة في الألكاينات؟",
+      "options": ["أحادية", "ثنائية", "ثلاثية", "أيونية"],
+      "correct": "ثلاثية"
+    },
+    {
+      "q": "ما هي الصيغة العامة للألكاينات؟",
+      "options": ["CnH2n", "CnH2n+2", "CnH2n-2", "CnHn"],
+      "correct": "CnH2n-2"
+    },
+    {
+      "q": "ما هو أبسط ألكاين؟",
+      "options": ["الميثان", "الإيثان", "الأسيتيلين", "البروبين"],
+      "correct": "الأسيتيلين"
+    },
+    {
+      "q": "ما هي الصيغة الجزيئية للأسيتيلين؟",
+      "options": ["CH4", "C2H2", "C2H4", "C2H6"],
+      "correct": "C2H2"
+    },
+    {
+      "q": "ما هي المتسلسلة المتشاكلة؟",
+      "options": ["مركبات متشابهة في الصيغة", "مركبات متشابهة في الخواص", "مركبات تختلف بوحدة CH2", "مركبات متطابقة"],
+      "correct": "مركبات تختلف بوحدة CH2"
+    },
+    {
+      "q": "ما هي الخاصية التي تزداد في الألكانات بزيادة الكتلة المولية؟",
+      "options": ["الذوبان في الماء", "درجة الغليان", "اللون", "الطعم"],
+      "correct": "درجة الغليان"
+    },
+    {
+      "q": "ما هو نوع الذوبان السائد للمركبات العضوية؟",
+      "options": ["في الماء", "في المذيبات العضوية", "في الأحماض", "في القواعد"],
+      "correct": "في المذيبات العضوية"
+    },
+    {
+      "q": "ما هي ظاهرة التشكل (الايزوميرية)؟",
+      "options": ["تشابه الصيغ الجزيئية", "اختلاف الصيغ الجزيئية", "تشابه الصيغ البنائية", "اختلاف الصيغ البنائية لنفس الصيغة الجزيئية"],
+      "correct": "اختلاف الصيغ البنائية لنفس الصيغة الجزيئية"
+    },
+    {
+      "q": "ما هو عدد متصاوغات البيوتان C4H10؟",
+      "options": ["1", "2", "3", "4"],
+      "correct": "2"
+    },
+    {
+      "q": "ما هو ناتج احتراق الألكانات تماماً؟",
+      "options": ["CO2 و H2O", "CO و H2O", "C و H2O", "CO2 و H2"],
+      "correct": "CO2 و H2O"
+    },
+    {
+      "q": "ما هو العامل المساعد في تفاعل الهدرجة؟",
+      "options": ["النيكل", "الكلور", "الأكسجين", "الهيدروجين"],
+      "correct": "النيكل"
+    },
+    {
+      "q": "ما هو الكاشف المستخدم للكشف عن الرابطة الثنائية؟",
+      "options": ["ماء البروم", "ماء الجير", "نترات الفضة", "هيدروكسيد الصوديوم"],
+      "correct": "ماء البروم"
+    },
+    {
+      "q": "ما هو لون ماء البروم؟",
+      "options": ["عديم اللون", "أحمر", "أزرق", "أخضر"],
+      "correct": "أحمر"
+    },
+    {
+      "q": "ما هو ناتج تفاعل الإيثيلين مع ماء البروم؟",
+      "options": ["يثبت اللون الأحمر", "يتحول إلى عديم اللون", "يتحول إلى أزرق", "يتحول إلى أخضر"],
+      "correct": "يتحول إلى عديم اللون"
+    },
+    {
+      "q": "ما هي البلمرة؟",
+      "options": ["تفكك الجزيئات", "اتحاد الجزيئات الصغيرة", "أكسدة الجزيئات", "اختزال الجزيئات"],
+      "correct": "اتحاد الجزيئات الصغيرة"
+    },
+    {
+      "q": "ما هو البوليمر الناتج من بلمرة الإيثيلين؟",
+      "options": ["البولي إيثيلين", "البولي بروبيلين", "البولي ستايرين", "البولي فينيل كلوريد"],
+      "correct": "البولي إيثيلين"
+    },
+    {
+      "q": "ما هي الخاصية التي تميز ذرة الهيدروجين في الألكاينات الطرفية؟",
+      "options": ["قاعدية", "حامضية", "محايدة", "مذبذبة"],
+      "correct": "حامضية"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هو التكسير الحراري؟",
+      "options": ["تفكك المركبات بالحرارة", "اتحاد المركبات بالحرارة", "أكسدة المركبات", "اختزال المركبات"],
+      "correct": "تفكك المركبات بالحرارة"
+    },
+    {
+      "q": "ما هي نواتج التكسير الحراري للبروبان؟",
+      "options": ["ميثان وإيثيلين", "إيثان وميثان", "بروبيلين وهيدروجين", "بيوتان"],
+      "correct": "ميثان وإيثيلين"
+    },
+    {
+      "q": "ما هي تفاعلات الاستبدال في الألكانات؟",
+      "options": ["استبدال ذرة هيدروجين", "استبدال ذرة كربون", "استبدال مجموعة ألكيل", "استبدال ذرة أكسجين"],
+      "correct": "استبدال ذرة هيدروجين"
+    },
+    {
+      "q": "ما هو ناتج تفاعل الميثان مع الكلور في ضوء الشمس؟",
+      "options": ["كلوروميثان", "دي كلوروميثان", "كلوروفورم", "رابع كلوريد الكربون"],
+      "correct": "كلوروميثان"
+    },
+    {
+      "q": "ما هي طريقة تحضير الألكانات من أملاح الكربوكسيلات؟",
+      "options": ["تفاعل كولبه", "تفاعل فریدل-كرافتس", "تفاعل غرينيار", "التفكك الحراري"],
+      "correct": "تفاعل كولبه"
+    },
+    {
+      "q": "ما هو كاشف غرينيار؟",
+      "options": ["R-Mg-X", "R-Li", "R-Na", "R-K"],
+      "correct": "R-Mg-X"
+    },
+    {
+      "q": "ما هو العامل المساعد في تفاعل غرينيار؟",
+      "options": ["الأثير الجاف", "الماء", "الكحول", "الحمض"],
+      "correct": "الأثير الجاف"
+    },
+    {
+      "q": "ما هو ناتج التحلل المائي لكاشف غرينيار؟",
+      "options": ["ألكان", "ألكين", "كحول", "ألدهيد"],
+      "correct": "ألكان"
+    },
+    {
+      "q": "ما هي قاعدة ماركونيكوف؟",
+      "options": ["الإضافة إلى الكربون الأكثر هيدروجين", "الإضافة إلى الكربون الأقل هيدروجين", "الإضافة العشوائية", "الإضافة المعاكسة"],
+      "correct": "الإضافة إلى الكربون الأكثر هيدروجين"
+    },
+    {
+      "q": "ما هو ناتج إضافة HBr إلى البروبين؟",
+      "options": ["1-برومو بروبان", "2-برومو بروبان", "برومو إيثان", "برومو ميثان"],
+      "correct": "2-برومو بروبان"
+    },
+    {
+      "q": "ما هي الألكينات الحلقية؟",
+      "options": ["ألكانات ذات حلقات", "ألكينات ذات حلقات", "ألكاينات ذات حلقات", "مركبات عطرية"],
+      "correct": "ألكينات ذات حلقات"
+    },
+    {
+      "q": "ما هي المركبات العطرية؟",
+      "options": ["مركبات البنزين", "مركبات الألكانات", "مركبات الألكينات", "مركبات الألكاينات"],
+      "correct": "مركبات البنزين"
+    },
+    {
+      "q": "ما هي الصيغة الجزيئية للبنزين؟",
+      "options": ["C6H6", "C6H12", "C6H10", "C6H14"],
+      "correct": "C6H6"
+    },
+    {
+      "q": "ما هي خصائص المركبات العطرية؟",
+      "options": ["قلة التفاعل", "كثرة التفاعل", "قابلية للاشتعال", "عدم الثبات"],
+      "correct": "قلة التفاعل"
+    },
+    {
+      "q": "ما هي الهاليدات العضوية؟",
+      "options": ["مركبات تحتوي على هالوجين", "مركبات تحتوي على أكسجين", "مركبات تحتوي على نيتروجين", "مركبات تحتوي على كبريت"],
+      "correct": "مركبات تحتوي على هالوجين"
+    },
+    {
+      "q": "ما هي الكحولات؟",
+      "options": ["مركبات تحتوي على OH", "مركبات تحتوي على COOH", "مركبات تحتوي على CHO", "مركبات تحتوي على NH2"],
+      "correct": "مركبات تحتوي على OH"
+    },
+    {
+      "q": "ما هي تصنيفات الكحولات؟",
+      "options": ["أولية، ثانوية، ثالثية", "مشبعة، غير مشبعة", "حلقية، غير حلقية", "عطرية، اليفاتية"],
+      "correct": "أولية، ثانوية، ثالثية"
+    },
+    {
+      "q": "ما هو الكحول الأولي؟",
+      "options": ["كحول الميثيل", "كحول الإيثيل", "كحول الأيزوبروبيل", "كحول الثلاثي"],
+      "correct": "كحول الميثيل"
+    },
+    {
+      "q": "ما هي طريقة تحضير الكحولات من الألكينات؟",
+      "options": ["الإضافة المائية", "الإضافة الهيدروجينية", "الأكسدة", "الاختزال"],
+      "correct": "الإضافة المائية"
+    },
+    {
+      "q": "ما هي الألدهيدات؟",
+      "options": ["مركبات تحتوي على CHO", "مركبات تحتوي على COOH", "مركبات تحتوي على OH", "مركبات تحتوي على NH2"],
+      "correct": "مركبات تحتوي على CHO"
+    },
+    {
+      "q": "ما هي الكيتونات؟",
+      "options": ["مركبات تحتوي على CO", "مركبات تحتوي على COOH", "مركبات تحتوي على OH", "مركبات تحتوي على NH2"],
+      "correct": "مركبات تحتوي على CO"
+    },
+    {
+      "q": "ما هي الأحماض الكربوكسيلية؟",
+      "options": ["مركبات تحتوي على COOH", "مركبات تحتوي على CHO", "مركبات تحتوي على OH", "مركبات تحتوي على NH2"],
+      "correct": "مركبات تحتوي على COOH"
+    },
+    {
+      "q": "ما هو الإيثر؟",
+      "options": ["مركبات تحتوي على O بين كربونين", "مركبات تحتوي على OH", "مركبات تحتوي على CO", "مركبات تحتوي على CHO"],
+      "correct": "مركبات تحتوي على O بين كربونين"
+    },
+    {
+      "q": "ما هي الأمينات؟",
+      "options": ["مركبات تحتوي على NH2", "مركبات تحتوي على COOH", "مركبات تحتوي على OH", "مركبات تحتوي على CHO"],
+      "correct": "مركبات تحتوي على NH2"
+    },
+    {
+      "q": "ما هي الإسترات؟",
+      "options": ["ناتج تفاعل حمض وكحول", "ناتج تفاعل حمض وألدهيد", "ناتج تفاعل كحول وألدهيد", "ناتج تفاعل كحول وكيتون"],
+      "correct": "ناتج تفاعل حمض وكحول"
+    },
+    {
+      "q": "ما هو الصابون؟",
+      "options": ["أملاح الأحماض الدهنية", "أملاح الأحماض المعدنية", "أملاح الأحماض العضوية", "أملاح الأحماض الكربوكسيلية"],
+      "correct": "أملاح الأحماض الدهنية"
+    },
+    {
+      "q": "ما هي البوليمرات؟",
+      "options": ["جزيئات كبيرة", "جزيئات صغيرة", "ذرات مفردة", "أيونات"],
+      "correct": "جزيئات كبيرة"
+    },
+    {
+      "q": "ما هو المونومر؟",
+      "options": ["الوحدة البنائية", "الجزيء الكبير", "المركب النهائي", "المنتج الثانوي"],
+      "correct": "الوحدة البنائية"
+    },
+    {
+      "q": "ما هي بلمرة الإضافة؟",
+      "options": ["اتحاد مونومرات", "تفكك مونومرات", "أكسدة مونومرات", "اختزال مونومرات"],
+      "correct": "اتحاد مونومرات"
+    },
+    {
+      "q": "ما هي بلمرة التكثيف؟",
+      "options": ["اتحاد مع ناتج ثانوي", "اتحاد بدون ناتج ثانوي", "تفكك مع ناتج ثانوي", "أكسدة مع ناتج ثانوي"],
+      "correct": "اتحاد مع ناتج ثانوي"
+    },
+    {
+      "q": "ما هو النايلون؟",
+      "options": ["بوليمر صناعي", "بوليمر طبيعي", "مركب عضوي", "مركب غير عضوي"],
+      "correct": "بوليمر صناعي"
+    },
+    {
+      "q": "ما هو التفلون؟",
+      "options": ["بوليمر للطلاء", "بوليمر للبلاستيك", "بوليمر للمطاط", "بوليمر للألياف"],
+      "correct": "بوليمر للطلاء"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي الكيمياء الفراغية؟",
+      "options": ["دراسة الترتيب الفراغي", "دراسة التركيب الكيميائي", "دراسة التفاعلات", "دراسة الخواص"],
+      "correct": "دراسة الترتيب الفراغي"
+    },
+    {
+      "q": "ما هي المتصاوغات الفراغية؟",
+      "options": ["متشابهة الصيغة مختلفة الترتيب", "مختلفة الصيغة متشابهة الترتيب", "متشابهة تماماً", "مختلفة تماماً"],
+      "correct": "متشابهة الصيغة مختلفة الترتيب"
+    },
+    {
+      "q": "ما هي المتصاوغات الهندسية؟",
+      "options": ["اختلاف في الترتيب حول الرابطة الثنائية", "اختلاف في الترتيب حول الرابطة الأحادية", "اختلاف في الصيغة الجزيئية", "اختلاف في الكتلة المولية"],
+      "correct": "اختلاف في الترتيب حول الرابطة الثنائية"
+    },
+    {
+      "q": "ما هي المتصاوغات الضوئية؟",
+      "options": ["تدوير مستوى الضوء المستقطب", "امتصاص الضوء", "انعكاس الضوء", "انكسار الضوء"],
+      "correct": "تدوير مستوى الضوء المستقطب"
+    },
+    {
+      "q": "ما هي الكيرالية؟",
+      "options": ["عدم تطابق الصورة بالمرآة", "تطابق الصورة بالمرآة", "التناظر الكامل", "التناظر النصفي"],
+      "correct": "عدم تطابق الصورة بالمرآة"
+    },
+    {
+      "q": "ما هو الكربون غير المتماثل؟",
+      "options": ["كربون متصل بأربع مجموعات مختلفة", "كربون متصل بأربع مجموعات متشابهة", "كربون في رابطة ثنائية", "كربون في رابطة ثلاثية"],
+      "correct": "كربون متصل بأربع مجموعات مختلفة"
+    },
+    {
+      "q": "ما هي الصيغة R و S؟",
+      "options": ["تسمية للتشكل الفراغي", "تسمية للسلاسل", "تسمية للمجموعات", "تسمية للروابط"],
+      "correct": "تسمية للتشكل الفراغي"
+    },
+    {
+      "q": "ما هي تفاعلات الحذف؟",
+      "options": ["فقد جزيء صغير", "كسب جزيء صغير", "تبادل ذرات", "تغير في التركيب"],
+      "correct": "فقد جزيء صغير"
+    },
+    {
+      "q": "ما هو ناتج حذف HBr من 2-برومو بروبان؟",
+      "options": ["بروبين", "بروبان", "بيوتان", "بيوتين"],
+      "correct": "بروبين"
+    },
+    {
+      "q": "ما هي قاعدة زايتسيف؟",
+      "options": ["ناتج الحذف الأكثر استقراراً", "ناتج الحذف الأقل استقراراً", "ناتج الإضافة", "ناتج الاستبدال"],
+      "correct": "ناتج الحذف الأكثر استقراراً"
+    },
+    {
+      "q": "ما هي الأكسدة في الكيمياء العضوية؟",
+      "options": ["زيادة عدد الروابط مع الأكسجين", "نقصان عدد الروابط مع الأكسجين", "زيادة عدد الروابط مع الهيدروجين", "نقصان عدد الروابط مع الكربون"],
+      "correct": "زيادة عدد الروابط مع الأكسجين"
+    },
+    {
+      "q": "ما هو العامل المؤكسد القوي للكحولات الأولية إلى ألدهيدات؟",
+      "options": ["PCC", "NaBH4", "LiAlH4", "KMnO4"],
+      "correct": "PCC"
+    },
+    {
+      "q": "ما هو العامل المختزل للألدهيدات إلى كحولات أولية؟",
+      "options": ["NaBH4", "KMnO4", "K2Cr2O7", "PCC"],
+      "correct": "NaBH4"
+    },
+    {
+      "q": "ما هي تفاعلات الاسترة؟",
+      "options": ["تكون الإستر", "تكون الحمض", "تكون الكحول", "تكون الألدهيد"],
+      "correct": "تكون الإستر"
+    },
+    {
+      "q": "ما هو التبادل الأيوني؟",
+      "options": ["تبادل الشقوق الحمضية والقاعدية", "تبادل الإلكترونات", "تبادل البروتونات", "تبادل النيوترونات"],
+      "correct": "تبادل الشقوق الحمضية والقاعدية"
+    },
+    {
+      "q": "ما هي الكروماتوغرافيا؟",
+      "options": ["فصل المواد", "دمج المواد", "تحليل المواد", "تركيب المواد"],
+      "correct": "فصل المواد"
+    },
+    {
+      "q": "ما هي مطيافية الكتلة؟",
+      "options": ["تحديد الكتلة المولية", "تحديد الصيغة الجزيئية", "تحديد التركيب البنائي", "تحديد الخواص الفيزيائية"],
+      "correct": "تحديد الكتلة المولية"
+    },
+    {
+      "q": "ما هي مطيافية الأشعة تحت الحمراء؟",
+      "options": ["تحديد المجموعات الوظيفية", "تحديد الكتلة المولية", "تحديد الصيغة الجزيئية", "تحديد الخواص الفيزيائية"],
+      "correct": "تحديد المجموعات الوظيفية"
+    },
+    {
+      "q": "ما هي مطيافية الرنين النووي المغناطيسي؟",
+      "options": ["تحديد البيئة المحيطة بالذرات", "تحديد الكتلة المولية", "تحديد الصيغة الجزيئية", "تحديد الخواص الفيزيائية"],
+      "correct": "تحديد البيئة المحيطة بالذرات"
+    },
+    {
+      "q": "ما هي الكيمياء الضوئية؟",
+      "options": ["دراسة تفاعلات الضوء", "دراسة تفاعلات الحرارة", "دراسة تفاعلات الكهرباء", "دراسة تفاعلات المغناطيس"],
+      "correct": "دراسة تفاعلات الضوء"
+    },
+    {
+      "q": "ما هي كيمياء الكم؟",
+      "options": ["دراسة السلوك الإلكتروني", "دراسة السلوك الذري", "دراسة السلوك الجزيئي", "دراسة السلوك الكيميائي"],
+      "correct": "دراسة السلوك الإلكتروني"
+    },
+    {
+      "q": "ما هي نظرية المدارات الجزيئية؟",
+      "options": ["تفسير الروابط الكيميائية", "تفسير التفاعلات الكيميائية", "تفسير الخواص الفيزيائية", "تفسير الخواص الكيميائية"],
+      "correct": "تفسير الروابط الكيميائية"
+    },
+    {
+      "q": "ما هي نظرية رابطة التكافؤ؟",
+      "options": ["تفسير تكوين الروابط", "تفسير كسر الروابط", "تفسير الطاقة", "تفسير الكثافة"],
+      "correct": "تفسير تكوين الروابط"
+    },
+    {
+      "q": "ما هي الطاقة التنشيط؟",
+      "options": ["أقل طاقة لبدء التفاعل", "أعلى طاقة لبدء التفاعل", "طاقة النواتج", "طاقة المواد المتفاعلة"],
+      "correct": "أقل طاقة لبدء التفاعل"
+    },
+    {
+      "q": "ما هي حركية التفاعل؟",
+      "options": ["دراسة سرعة التفاعل", "دراسة اتجاه التفاعل", "دراسة اتزان التفاعل", "دراسة طاقة التفاعل"],
+      "correct": "دراسة سرعة التفاعل"
+    },
+    {
+      "q": "ما هو قانون سرعة التفاعل؟",
+      "options": ["علاقة بين السرعة والتركيز", "علاقة بين السرعة ودرجة الحرارة", "علاقة بين السرعة والضغط", "علاقة بين السرعة والحجم"],
+      "correct": "علاقة بين السرعة والتركيز"
+    },
+    {
+      "q": "ما هو رتبة التفاعل؟",
+      "options": ["مجموع أسس تركيز المواد", "عدد المواد المتفاعلة", "عدد المواد الناتجة", "معاملات المعادلة"],
+      "correct": "مجموع أسس تركيز المواد"
+    },
+    {
+      "q": "ما هو ثابت السرعة؟",
+      "options": ["ثابت التناسب في قانون السرعة", "ثابت الاتزان", "ثابت الذوبان", "ثابت التأين"],
+      "correct": "ثابت التناسب في قانون السرعة"
+    },
+    {
+      "q": "ما هي نظرية التصادم؟",
+      "options": ["تفسير حدوث التفاعل", "تفسير عدم حدوث التفاعل", "تفسير سرعة التفاعل", "تفسير اتجاه التفاعل"],
+      "correct": "تفسير حدوث التفاعل"
+    },
+    {
+      "q": "ما هي العوامل الحفازة؟",
+      "options": ["مواد تزيد سرعة التفاعل", "مواد تقلل سرعة التفاعل", "مواد توقف التفاعل", "مواد تبدأ التفاعل"],
+      "correct": "مواد تزيد سرعة التفاعل"
+    },
+    {
+      "q": "ما هو التكافؤ؟",
+      "options": ["قدرة الذرة على الارتباط", "قدرة الذرة على التفكك", "قدرة الذرة على التأين", "قدرة الذرة على الانتقال"],
+      "correct": "قدرة الذرة على الارتباط"
+    },
+    {
+      "q": "ما هي الأكسدة والاختزال في الكيمياء العضوية؟",
+      "options": ["نقل الإلكترونات", "نقل البروتونات", "نقل النيوترونات", "نقل الذرات"],
+      "correct": "نقل الإلكترونات"
+    },
+    {
+      "q": "ما هو عدد الأكسدة؟",
+      "options": ["الشحنة المفترضة للذرة", "الشحنة الحقيقية للذرة", "عدد الإلكترونات", "عدد البروتونات"],
+      "correct": "الشحنة المفترضة للذرة"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الخامس
+                // بداية أسئلة الفصل السادس
+                {
+                    id: 6,
+                    silver: [
+                        { q: "ما هو أسرع حيوان على وجه الأرض؟", options: ["الغزال", "الفهد", "الأسد", "الحصان"], correct: "الفهد" }
+                    ],
+                    gold: [
+                        { q: "ما هو الكوكب الذي يشتهر بحلقاته؟", options: ["المشتري", "زحل", "نبتون", "أورانوس"], correct: "زحل" }
+                    ],
+                    diamond: [
+                        { q: "ما هي المدينة التي يقع فيها برج إيفل؟", options: ["لندن", "روما", "باريس", "برلين"], correct: "باريس" }
+                    ]
+                },
+                // نهاية أسئلة الفصل السادس
+                // بداية أسئلة الفصل السابع
+                {
+                    id: 7,
+                    silver: [
+                        { q: "ما هو أكبر صحراء حارة في العالم؟", options: ["صحراء غوبي", "الصحراء الكبرى", "صحراء أتاكاما", "صحراء موهافي"], correct: "الصحراء الكبرى" }
+                    ],
+                    gold: [
+                        { q: "ما هي عاصمة روسيا؟", options: ["كييف", "سان بطرسبرج", "موسكو", "فارنا"], correct: "موسكو" }
+                    ],
+                    diamond: [
+                        { q: "من هو أول رئيس للولايات المتحدة الأمريكية؟", options: ["توماس جيفرسون", "جورج واشنطن", "أبراهام لينكولن", "جون آدامز"], correct: "جورج واشنطن" }
+                    ]
+                },
+                // نهاية أسئلة الفصل السابع
+                // بداية أسئلة الفصل الثامن
+                {
+                    id: 8,
+                    silver: [
+                        { q: "ما هو أكبر محيط في العالم؟", options: ["المحيط الهندي", "المحيط الأطلسي", "المحيط الهادئ", "المحيط المتجمد الجنوبي"], correct: "المحيط الهادئ" }
+                    ],
+                    gold: [
+                        { q: "ما هو أكبر حيوان بري على وجه الأرض؟", options: ["الفيل الأفريقي", "الزرافة", "وحيد القرن", "الدب البني"], correct: "الفيل الأفريقي" }
+                    ],
+                    diamond: [
+                        { q: "من هو مؤلف رواية 'البؤساء'؟", options: ["فيكتور هوغو", "تشارلز ديكنز", "ليو تولستوي", "ويليام شكسبير"], correct: "فيكتور هوغو" }
+                    ]
+                },
+                // نهاية أسئلة الفصل الثامن
+                // بداية أسئلة الفصل التاسع
+                {
+                    id: 9,
+                    silver: [
+                        { q: "ما هي عاصمة البرازيل؟", options: ["ريو دي جانيرو", "ساو باولو", "برازيليا", "ليما"], correct: "برازيليا" }
+                    ],
+                    gold: [
+                        { q: "ما هو العنصر الكيميائي الذي يرمز له بالرمز Au؟", options: ["الفضة", "الذهب", "النحاس", "الحديد"], correct: "الذهب" }
+                    ],
+                    diamond: [
+                        { q: "ما هو الحيوان الذي يمكنه أن يعيش بدون رأس لأسابيع؟", options: ["الضفدع", "الصرصور", "السحلية", "النمل"], correct: "الصرصور" }
+                    ]
+                },
+                // نهاية أسئلة الفصل التاسع
+                // بداية أسئلة الفصل العاشر
+                {
+                    id: 10,
+                    silver: [
+                        { q: "ما هو أقرب نجم إلى الأرض بعد الشمس؟", options: ["الشعرى اليمانية", "ألفا سنتوري", "القوس", "الدبران"], correct: "ألفا سنتوري" }
+                    ],
+                    gold: [
+                        { q: "ما هي عاصمة اليونان؟", options: ["أثينا", "روما", "برلين", "فيينا"], correct: "أثينا" }
+                    ],
+                    diamond: [
+                        { q: "ما هي أكبر جزيرة في العالم؟", options: ["مدغشقر", "جرينلاند", "بورنيو", "نيو غينيا"], correct: "جرينلاند" }
+                    ]
+                }
+                // نهاية أسئلة الفصل العاشر
+            ];
+
+            let questions = {};
+
+            const playSound = (audioElement) => {
+                if (soundsEnabled) {
+                    audioElement.play();
+                }
+            };
+
+            const showMessageModal = (message) => {
+                modalMessage.textContent = message;
+                messageModal.style.display = "block";
+            };
+
+            window.hideMessageModal = () => {
+                messageModal.style.display = "none";
+            };
+
+            window.hideLifelineModal = () => {
+                lifelineModal.style.display = "none";
+            };
+            
+            const showRandomSurprise = (callback) => {
+                const availableIndices = surpriseContent.map((_, i) => i).filter(i => !usedSurpriseContentIndices.has(i));
+                if (availableIndices.length === 0) {
+                    usedSurpriseContentIndices.clear();
+                    availableIndices.push(...surpriseContent.map((_, i) => i));
+                }
+
+                const randomIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+                const selectedContent = surpriseContent[randomIndex];
+                usedSurpriseContentIndices.add(randomIndex);
+
+                surpriseContentEl.innerHTML = '';
+                if (selectedContent.type === 'image') {
+                    const img = document.createElement('img');
+                    img.src = selectedContent.image;
+                    img.alt = selectedContent.content;
+                    img.className = "rounded-lg mb-4 max-w-full h-auto";
+                    surpriseContentEl.appendChild(img);
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                } else if (selectedContent.type === 'story') {
+                    const h3 = document.createElement('h3');
+                    h3.textContent = selectedContent.title;
+                    h3.className = "text-2xl font-bold mb-2";
+                    surpriseContentEl.appendChild(h3);
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                }
+                else {
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                }
+                
+                surpriseModal.style.display = "block";
+                window.hideSurpriseModal = () => {
+                    surpriseModal.style.display = "none";
+                    if (callback) {
+                        callback();
+                    }
+                };
+            };
+
+            soundToggleBtn.onclick = () => {
+                soundsEnabled = !soundsEnabled;
+                soundToggleBtn.textContent = soundsEnabled ? 'إيقاف الصوت' : 'تشغيل الصوت';
+                if (!soundsEnabled) {
+                    soundCorrect.pause();
+                    soundIncorrect.pause();
+                    soundTransition.pause();
+                }
+            };
+
+            const shuffleArray = (array) => {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            };
+
+            const getQuestionsForStage = () => {
+                const allQuestions = questions[currentStage];
+                const availableQuestions = allQuestions.filter((q, index) => !questionsUsed.has(currentStage + index));
+                
+                if (availableQuestions.length === 0) {
+                    questionsUsed = new Set();
+                    return shuffleArray(allQuestions).slice(0, stages[currentStage].questionsCount);
+                } else if (availableQuestions.length < stages[currentStage].questionsCount) {
+                    questionsUsed = new Set();
+                    return shuffleArray(allQuestions).slice(0, stages[currentStage].questionsCount);
+                }
+                
+                return shuffleArray(availableQuestions).slice(0, stages[currentStage].questionsCount);
+            };
+
+            window.startGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                if (questions.silver.length === 0 && questions.gold.length === 0 && questions.diamond.length === 0) {
+                    showMessageModal("لا توجد أسئلة لهذا الفصل. يرجى تحميل ملف JSON.");
+                    return;
+                }
+                currentStage = 'silver';
+                totalScore = 0;
+                wrongAttempts = 0;
+                questionsUsed = new Set();
+                showStageIntro();
+            };
+
+            window.startTrueFalseGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                
+                const allQuestions = [
+                    ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                    ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                    ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+                ];
+
+                if (allQuestions.length === 0) {
+                    showMessageModal("لا توجد أسئلة لهذا الفصل. يرجى تحميل ملف JSON.");
+                    return;
+                }
+                
+                trueFalseScore = 0;
+                trueFalseIndex = 0;
+                currentTrueFalseQuestions = [];
+                
+                allQuestions.forEach(q => {
+                    const isTrue = Math.random() < 0.5;
+                    let statement = q.q;
+                    let answer = isTrue;
+
+                    if (isTrue) {
+                        statement = q.q.includes("ما هي") || q.q.includes("ما هو") || q.q.includes("من هو") ? q.q.replace(/ما هي|ما هو|من هو/g, '') + " " + q.correct : q.q + " " + q.correct;
+                    } else {
+                        const wrongOptions = q.options.filter(opt => opt !== q.correct);
+                        if (wrongOptions.length > 0) {
+                            const wrongAnswer = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+                            statement = q.q.includes("ما هي") || q.q.includes("ما هو") || q.q.includes("من هو") ? q.q.replace(/ما هي|ما هو|من هو/g, '') + " " + wrongAnswer : q.q + " " + wrongAnswer;
+                        } else {
+                            statement = `هل ${q.q}؟ الجواب خطأ.`;
+                        }
+                    }
+
+                    currentTrueFalseQuestions.push({
+                        statement: statement,
+                        isCorrect: isTrue,
+                        originalQuestion: q
+                    });
+                });
+
+                shuffleArray(currentTrueFalseQuestions);
+                
+                generateTrueFalseQuestion();
+            };
+
+            window.startPuzzleGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                
+                const allQuestions = [
+                    ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                    ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                    ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+                ];
+                
+                if (allQuestions.length < 3) {
+                    showMessageModal("يجب أن يحتوي الفصل على 3 أسئلة على الأقل لبدء هذه المسابقة.");
+                    return;
+                }
+                
+                puzzleLevel = 1;
+                puzzleQuestions = shuffleArray(allQuestions).slice(0, puzzleLevel);
+                puzzleScore = 0;
+                answeredQuestionIndices = new Set();
+                currentUsedButtons = [];
+                generatePuzzleGame();
+            };
+            
+            const getPuzzleAnswerLength = (answer) => {
+                if (!answer) return 0;
+                return answer.replace(/\s/g, '').length;
+            };
+            
+            const advancePuzzleLevel = () => {
+                puzzleLevel++;
+                if (puzzleLevel > 3) {
+                    showPuzzleScore();
+                } else {
+                    const allQuestions = [
+                        ...questions.silver,
+                        ...questions.gold,
+                        ...questions.diamond
+                    ];
+                    
+                    puzzleQuestions = shuffleArray(allQuestions).slice(0, puzzleLevel);
+                    answeredQuestionIndices = new Set();
+                    currentUsedButtons = [];
+                    generatePuzzleGame();
+                }
+            };
+
+
+            window.generatePuzzleGame = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center w-full p-8 puzzle-game-container">
+                        <div class="flex flex-col md:flex-row justify-between w-full mb-6">
+                            <div class="flex flex-col items-center justify-center space-y-2 mb-4 md:mb-0">
+                                <span class="text-xl font-bold text-gray-400">عدد حروف الجواب</span>
+                                <div id="answer-lengths" class="flex flex-col items-center space-y-2">
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end space-y-2">
+                                <span class="text-xl font-bold text-gray-400">الأسئلة</span>
+                                <div id="question-list" class="space-y-2 text-right">
+                                    ${puzzleQuestions.map((q, i) => `
+                                        <p class="text-lg text-white" id="q-${i}">
+                                            ${i + 1}. ${q.q}
+                                        </p>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex w-full mt-4 items-center justify-center space-x-4">
+                            <button id="check-btn" class="check-btn">تحقق</button>
+                            <input type="text" id="user-input" readonly placeholder="اكتب إجابتك هنا" class="puzzle-answer-box w-full max-w-lg">
+                        </div>
+
+                        <div class="flex w-full justify-center space-x-4 mt-2">
+                            <button id="undo-btn" class="btn-undo bg-gray-500 hover:bg-gray-600">تراجع</button>
+                            <button id="space-btn" class="space-btn">مسافة</button>
+                        </div>
+                        
+                        <div id="segments-container" class="segments-container">
+                        </div>
+
+                        <p id="message-area" class="text-red-400 mt-4 font-bold"></p>
+
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+
+                const segmentsContainer = document.getElementById('segments-container');
+                let allSegments = [];
+                puzzleQuestions.forEach(q => {
+                    const words = q.correct.split(' ');
+                    words.forEach(word => {
+                        allSegments.push(...generateRandomSegments(word));
+                    });
+                });
+                
+                shuffleArray(allSegments).forEach((segment, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'letter-btn';
+                    btn.textContent = segment;
+                    btn.dataset.index = index;
+                    segmentsContainer.appendChild(btn);
+                });
+
+                const userInput = document.getElementById('user-input');
+                const letterBtns = segmentsContainer.querySelectorAll('.letter-btn');
+
+                letterBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        userInput.value += btn.textContent;
+                        btn.classList.add('used');
+                        currentUsedButtons.push(btn);
+                    });
+                });
+
+                document.getElementById('check-btn').onclick = checkPuzzleAnswers;
+                document.getElementById('undo-btn').onclick = undoLastMove;
+                document.getElementById('space-btn').onclick = () => {
+                    userInput.value += ' ';
+                };
+                updatePuzzleUI();
+            };
+            
+            window.undoLastMove = () => {
+                if (currentUsedButtons.length > 0) {
+                    const lastUsed = currentUsedButtons.pop();
+                    const userInput = document.getElementById('user-input');
+                    userInput.value = userInput.value.slice(0, -lastUsed.textContent.length);
+                    lastUsed.classList.remove('used');
+                }
+            };
+
+            const resetPuzzleButtons = () => {
+                currentUsedButtons.forEach(btn => btn.classList.remove('used'));
+                currentUsedButtons = [];
+            };
+
+            const generateRandomSegments = (word) => {
+                if (!word) return [];
+                const segments = [];
+                let i = 0;
+                while (i < word.length) {
+                    const segmentLength = Math.min(Math.floor(Math.random() * 3) + 1, word.length - i);
+                    segments.push(word.substring(i, i + segmentLength));
+                    i += segmentLength;
+                }
+                return segments;
+            };
+
+            const updatePuzzleUI = () => {
+                const answerLengthsEl = document.getElementById('answer-lengths');
+                answerLengthsEl.innerHTML = '';
+                puzzleQuestions.forEach((q, i) => {
+                    const el = document.createElement('div');
+                    el.className = 'status-box';
+                    if (answeredQuestionIndices.has(i)) {
+                        el.textContent = "صح";
+                        el.classList.add('correct');
+                        el.classList.remove('incorrect');
+                    } else {
+                        el.textContent = getPuzzleAnswerLength(q.correct);
+                        el.classList.remove('correct');
+                        el.classList.remove('incorrect');
+                    }
+                    answerLengthsEl.appendChild(el);
+                });
+            };
+
+            const checkPuzzleAnswers = () => {
+                const userInput = document.getElementById('user-input');
+                const messageArea = document.getElementById('message-area');
+                
+                const trimmedInput = userInput.value.trim();
+                
+                let matchedIndex = -1;
+
+                puzzleQuestions.forEach((q, i) => {
+                    if (trimmedInput === q.correct && !answeredQuestionIndices.has(i)) {
+                        matchedIndex = i;
+                    }
+                });
+                
+                userInput.value = "";
+                
+                if (matchedIndex !== -1) {
+                    puzzleScore += 100;
+                    answeredQuestionIndices.add(matchedIndex);
+                    playSound(soundCorrect);
+                    messageArea.textContent = "إجابة صحيحة!";
+                    messageArea.className = "text-green-400 mt-4 font-bold";
+                    
+                    updatePuzzleUI();
+                    
+                    currentUsedButtons.forEach(btn => btn.classList.add('used'));
+                    currentUsedButtons = [];
+                    
+                    if (answeredQuestionIndices.size === puzzleQuestions.length) {
+                        showMessageModal("أحسنت! جميع الإجابات صحيحة! سيتم الانتقال للمرحلة التالية.");
+                        setTimeout(advancePuzzleLevel, 2000);
+                    }
+                } else {
+                    playSound(soundIncorrect);
+                    messageArea.textContent = "إجابة خاطئة. حاول مرة أخرى.";
+                    messageArea.className = "text-red-400 mt-4 font-bold";
+                    resetPuzzleButtons();
+                }
+            };
+            
+            window.showPuzzleScore = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                        <div class="stage-title">النتيجة النهائية</div>
+                        <p class="text-xl mt-4">مجموع نقاطك في وضع تركيب الكلمات: <span class="text-3xl font-bold text-yellow-400">${puzzleScore}</span></p>
+                        <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                    </div>
+                `;
+                app.className = `container stage-silver`;
+            };
+
+
+            window.generateTrueFalseQuestion = () => {
+                if (trueFalseIndex >= currentTrueFalseQuestions.length) {
+                    showTrueFalseScore();
+                    return;
+                }
+                
+                const q = currentTrueFalseQuestions[trueFalseIndex];
+                
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 w-full">
+                        <h1 class="text-2xl font-bold mb-4">صح أم خطأ</h1>
+                        <p class="text-lg text-gray-400 mb-2">السؤال ${trueFalseIndex + 1} من ${currentTrueFalseQuestions.length}</p>
+                        <div class="p-6 rounded-lg shadow-md w-full bg-gray-800 text-right mb-6">
+                            <p class="text-xl font-semibold text-white">${q.statement}</p>
+                        </div>
+                        <div class="flex justify-center w-full space-x-4">
+                            <button class="btn-start bg-green-600 hover:bg-green-700" onclick="handleTrueFalseAnswer(true)">صح</button>
+                            <button class="btn-start bg-red-600 hover:bg-red-700" onclick="handleTrueFalseAnswer(false)">خطأ</button>
+                        </div>
+                        <p class="text-xl mt-4">النقاط: ${trueFalseScore}</p>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+            };
+
+            window.handleTrueFalseAnswer = (userAnswer) => {
+                const q = currentTrueFalseQuestions[trueFalseIndex];
+                
+                const isCorrectAnswer = (userAnswer === q.isCorrect);
+
+                if (isCorrectAnswer) {
+                    trueFalseScore += 100;
+                    playSound(soundCorrect);
+                    showMessageModal("إجابة صحيحة! أحسنت.");
+                } else {
+                    playSound(soundIncorrect);
+                    showMessageModal("إجابة خاطئة. حاول مرة أخرى!");
+                }
+                
+                trueFalseIndex++;
+                setTimeout(() => {
+                    hideMessageModal();
+                    generateTrueFalseQuestion();
+                }, 1500);
+            };
+
+            window.showTrueFalseScore = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                        <div class="stage-title">النتيجة النهائية</div>
+                        <p class="text-xl mt-4">مجموع نقاطك في وضع صح/خطأ: <span class="text-3xl font-bold text-yellow-400">${trueFalseScore}</span></p>
+                        <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                    </div>
+                `;
+                app.className = `container stage-silver`;
+            };
+
+            window.showStageIntro = () => {
+                playSound(soundTransition);
+                const stageData = stages[currentStage];
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg">
+                        <div class="stage-title intro-text-silver">${stageData.title}</div>
+                        <p class="text-lg text-center mt-4 intro-desc-silver">
+                            سيتم طرح ${stageData.questionsCount} أسئلة في هذه المرحلة. كل سؤال صحيح يضيف ${stageData.points} نقطة. لديك ${stageData.time} ثانية للإجابة.
+                        </p>
+                        <button class="btn-start mt-6" onclick="startCurrentStage()">ابدأ التحدي</button>
+                    </div>
+                `;
+                app.className = `container ${stageData.className}`;
+            };
+
+            window.startCurrentStage = () => {
+                currentQuestionSet = getQuestionsForStage();
+                let currentQuestionIndex = 0;
+
+                const displayQuestion = () => {
+                    if (currentQuestionIndex >= currentQuestionSet.length) {
+                        endStage();
+                        return;
+                    }
+
+                    const questionData = currentQuestionSet[currentQuestionIndex];
+                    const shuffledOptions = shuffleArray([...questionData.options]);
+                    
+                    app.innerHTML = `
+                        <div class="game-info">
+                            <span class="info-item">النقاط: ${totalScore}</span>
+                            <span class="info-item">السؤال ${currentQuestionIndex + 1} من ${currentQuestionSet.length}</span>
+                            <span class="info-item">محاولات خاطئة: ${wrongAttempts}/3</span>
+                        </div>
+                        <div id="timer" class="timer"></div>
+                        <div class="question-text">${questionData.q}</div>
+                        <div class="flex flex-col w-full space-y-4">
+                            ${shuffledOptions.map(option => `
+                                <button class="btn-option" data-answer="${option}">${option}</button>
+                            `).join('')}
+                        </div>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+                
+                const timerElement = document.getElementById('timer');
+                let timeLeft = stages[currentStage].time;
+                timerElement.textContent = `الوقت: ${timeLeft}`;
+                
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerElement.textContent = `الوقت: ${timeLeft}`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        handleAnswer(null, questionData); 
+                    }
+                }, 1000);
+
+                document.querySelectorAll('.btn-option').forEach(button => {
+                    button.onclick = (event) => handleAnswer(event.target.dataset.answer, questionData);
+                });
+            };
+
+            const handleAnswer = (userAnswer, questionData) => {
+                clearInterval(timerInterval);
+                const isCorrect = userAnswer === questionData.correct;
+                const buttons = document.querySelectorAll('.btn-option');
+                
+                buttons.forEach(button => {
+                    if (button.dataset.answer === questionData.correct) {
+                        button.classList.add('correct');
+                    } else if (button.dataset.answer === userAnswer) {
+                        button.classList.add('incorrect');
+                    }
+                    button.disabled = true;
+                });
+                
+                if (isCorrect) {
+                    totalScore += stages[currentStage].points;
+                    playSound(soundCorrect);
+                } else {
+                    wrongAttempts++;
+                    playSound(soundIncorrect);
+                }
+                
+                if(wrongAttempts >= 3) {
+                    setTimeout(() => {
+                        showMessageModal('للأسف، لقد استنفدت عدد المحاولات المتاحة. سيتم إعادة اللعبة بأسئلة جديدة.');
+                        wrongAttempts = 0;
+                        setTimeout(startGame, 2000);
+                    }, 1000);
+                    return;
+                }
+
+                const questionIndex = questions[currentStage].findIndex(q => q.q === questionData.q);
+                questionsUsed.add(currentStage + questionIndex);
+
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < currentQuestionSet.length) {
+                        displayQuestion();
+                    } else {
+                        endStage();
+                    }
+                }, 2000);
+            };
+
+            window.endStage = () => {
+                const proceed = () => {
+                    if (currentStage === 'silver') {
+                        currentStage = 'gold';
+                        showStageIntro();
+                    } else if (currentStage === 'gold') {
+                        currentStage = 'diamond';
+                        showStageIntro();
+                    } else {
+                        showFinalScore();
+                    }
+                };
+                showRandomSurprise(proceed);
+            };
+
+            displayQuestion();
+        };
+
+        window.showFinalScore = () => {
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                    <div class="stage-title">النتيجة النهائية</div>
+                    <p class="text-xl mt-4">مجموع نقاطك هو: <span class="text-3xl font-bold text-yellow-400">${totalScore}</span></p>
+                    <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                </div>
+            `;
+            app.className = `container stage-silver`;
+        };
+
+        window.showChapterSelection = () => {
+            clearInterval(timerInterval);
+            currentChapterId = null;
+            app.innerHTML = `
+                <div class="flex flex-col items-center w-full p-8">
+                    <div class="flex items-center space-x-2 text-center mb-4">
+                        <span class="text-4xl" style="color:#FFD700;">★</span>
+                        <h1 class="text-4xl font-bold text-blue-500">الموسوعة التعليمية في كيمياء الرابع علمي</h1>
+                        <span class="text-4xl" style="color:#FFD700;">★</span>
+                    </div>
+                    <h1 class="text-4xl font-bold mb-4">اختر فصلاً للعب</h1>
+                    <div class="chapter-grid">
+                        ${chapters.map(chapter => `
+                            <div class="chapter-card chapter-card-${chapter.id}" onclick="selectChapter(${chapter.id})">
+                                ${chapter.name}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            app.className = `container`;
+        };
+
+        window.selectChapter = (chapterId) => {
+            currentChapterId = chapterId;
+            loadQuestionsForChapter(chapterId);
+            const chapterName = chapters.find(c => c.id === chapterId).name;
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg">
+                    <h1 class="text-4xl font-bold mb-4">${chapterName}</h1>
+                    <p class="text-lg text-center mb-6" id="status-message">
+                        تم تحميل الأسئلة. اضغط على "ابدأ اللعبة" للمتابعة.
+                    </p>
+                    
+                    <div class="json-input-container w-full mt-8">
+                        <label for="json-file-input" class="block mb-2 text-white">تحميل أسئلة من ملف JSON لهذا الفصل:</label>
+                        <input type="file" id="json-file-input" accept=".json" class="w-full">
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-4 mt-6">
+                        <button id="btn-start-game" class="btn-start" onclick="startGame()">ابدأ التحدي</button>
+                        <button class="btn-start bg-blue-600 hover:bg-blue-700" onclick="startTrueFalseGame()">صح أم خطأ</button>
+                        <button class="btn-start bg-purple-600 hover:bg-purple-700" onclick="showEncyclopedia()">موسوعة الأسئلة والأجوبة</button>
+                        <button class="btn-start bg-green-600 hover:bg-green-700" onclick="startPuzzleGame()">تركيب الكلمات</button>
+                        <button class="btn-start bg-yellow-600 hover:bg-yellow-700" onclick="startMillionaireGame()">من سيربح المليون</button>
+                    </div>
+                    
+                    <button class="btn-back mt-4 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                </div>
+            `;
+            app.className = `container`;
+            document.getElementById('json-file-input').addEventListener('change', handleJsonUpload);
+        };
+
+        window.showEncyclopedia = () => {
+            if (questions.silver.length === 0 && questions.gold.length === 0 && questions.diamond.length === 0) {
+                showMessageModal("لا توجد أسئلة لعرضها في الموسوعة. يرجى تحميل ملف JSON أولاً.");
+                return;
+            }
+            encyclopediaQuestions = [
+                ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+            ];
+            encyclopediaIndex = 0;
+            displayEncyclopediaQuestion();
+        };
+
+        const displayEncyclopediaQuestion = () => {
+            if (encyclopediaQuestions.length === 0) {
+                showMessageModal("لا توجد أسئلة في هذا الفصل.");
+                showChapterSelection();
+                return;
+            }
+            const q = encyclopediaQuestions[encyclopediaIndex];
+            const stageData = stages[q.stage];
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 rounded-lg w-full">
+                    <h1 class="text-2xl font-bold mb-2 text-center">السؤال ${encyclopediaIndex + 1} من ${encyclopediaQuestions.length}</h1>
+                    <p class="text-lg text-gray-400 mb-4">${stageData.title}</p>
+                    <div class="p-6 rounded-lg shadow-md w-full bg-gray-800 text-right">
+                        <p class="text-xl font-semibold mb-4">${q.q}</p>
+                        <p class="text-lg font-medium text-green-400">الإجابة: <span class="text-white">${q.correct}</span></p>
+                    </div>
+                    <div class="flex justify-between w-full mt-6 space-x-4">
+                        <button id="prevBtn" class="btn-start bg-blue-600 hover:bg-blue-700" onclick="prevQuestion()">السابق</button>
+                        <button id="nextBtn" class="btn-start bg-blue-600 hover:bg-blue-700" onclick="nextQuestion()">التالي</button>
+                    </div>
+                    <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                </div>
+            `;
+            
+            document.getElementById('prevBtn').disabled = encyclopediaIndex === 0;
+            document.getElementById('nextBtn').disabled = encyclopediaIndex === encyclopediaQuestions.length - 1;
+        };
+
+        window.nextQuestion = () => {
+            if (encyclopediaIndex < encyclopediaQuestions.length - 1) {
+                encyclopediaIndex++;
+                displayEncyclopediaQuestion();
+            }
+        };
+
+        window.prevQuestion = () => {
+            if (encyclopediaIndex > 0) {
+                encyclopediaIndex--;
+                displayEncyclopediaQuestion();
+            }
+        };
+
+        const loadQuestionsForChapter = (chapterId) => {
+            const chapterData = defaultQuestions.find(c => c.id === chapterId);
+            if (chapterData) {
+                questions.silver = chapterData.silver;
+                questions.gold = chapterData.gold;
+                questions.diamond = chapterData.diamond;
+                const statusMessage = document.getElementById('status-message');
+                if (statusMessage) {
+                    statusMessage.textContent = 'تم تحميل الأسئلة الافتراضية للفصل.';
+                }
+            } else {
+                questions = { silver: [], gold: [], diamond: [] };
+                const statusMessage = document.getElementById('status-message');
+                if (statusMessage) {
+                    statusMessage.textContent = 'لا توجد أسئلة لهذا الفصل. يمكنك رفع أسئلة جديدة.';
+                }
+            }
+            
+            const localStorageKey = `questions_chapter_${chapterId}`;
+            const localQuestions = localStorage.getItem(localStorageKey);
+            
+            if (localQuestions) {
+                try {
+                    questions = JSON.parse(localQuestions);
+                    const statusMessage = document.getElementById('status-message');
+                    if (statusMessage) {
+                        statusMessage.textContent = 'تم تحميل الأسئلة من الذاكرة المحلية بنجاح.';
+                    }
+                } catch (e) {
+                    console.error("Error parsing localStorage data, using default questions.", e);
+                    localStorage.removeItem(localStorageKey);
+                    questions = defaultQuestions.find(c => c.id === chapterId);
+                    const statusMessage = document.getElementById('status-message');
+                    if (statusMessage) {
+                        statusMessage.textContent = 'حدث خطأ في تحميل الأسئلة. سيتم استخدام الأسئلة الافتراضية.';
+                    }
+                }
+            }
+        };
+
+        window.handleJsonUpload = (event) => {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const json = JSON.parse(e.target.result);
+                    if (!json.silver || !json.gold || !json.diamond) {
+                        showMessageModal('الملف غير صالح. يرجى التأكد من أنه يحتوي على مراحل "silver", "gold", و"diamond".');
+                        return;
+                    }
+                    
+                    questions.silver = json.silver;
+                    questions.gold = json.gold;
+                    questions.diamond = json.diamond;
+                    const localStorageKey = `questions_chapter_${currentChapterId || 'new'}`;
+                    localStorage.setItem(localStorageKey, JSON.stringify(questions));
+                    showMessageModal('تم تحميل الأسئلة وحفظها في جهازك بنجاح!');
+                    
+                    if (currentChapterId) {
+                        selectChapter(currentChapterId);
+                    }
+                } catch (error) {
+                    showMessageModal('حدث خطأ في قراءة ملف JSON. يرجى التأكد من أن التنسيق صحيح.');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        window.startMillionaireGame = () => {
+            if (!currentChapterId) {
+                showMessageModal("الرجاء اختيار فصل أولاً!");
+                return;
+            }
+            const allQuestions = [
+                ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+            ];
+            
+            if (allQuestions.length < 15) {
+                showMessageModal("يجب أن يحتوي الفصل على 15 سؤالاً على الأقل لبدء هذه المسابقة.");
+                return;
+            }
+
+            millionaireQuestions = shuffleArray(allQuestions).slice(0, 15);
+            millionaireQuestionIndex = 0;
+            millionaireCurrentAmount = 0;
+            safeAmount = 0;
+            used5050 = false;
+            usedCallFriend = false;
+            usedAudience = false;
+            isQuestionLocked = false;
+            displayMillionaireQuestion();
+        };
+
+        const displayMillionaireQuestion = () => {
+            if (millionaireQuestionIndex >= millionaireQuestions.length) {
+                endMillionaireGame("win");
+                return;
+            }
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const shuffledOptions = shuffleArray([...questionData.options]);
+            const questionNumber = millionaireQuestionIndex + 1;
+            millionaireCurrentAmount = parseInt(millionaireAmounts[millionaireQuestionIndex].replace(/,/g, ''));
+
+            app.innerHTML = `
+                <div class="millionaire-container flex-grow flex flex-col justify-between">
+                    <div class="flex justify-between items-center w-full mb-4">
+                        <div class="flex gap-4">
+                            <button id="help5050" class="millionaire-help-icon text-white ${used5050 ? 'used' : ''}">50:50</button>
+                            <button id="helpCall" class="millionaire-help-icon text-white ${usedCallFriend ? 'used' : ''}"><i class="fas fa-phone"></i></button>
+                            <button id="helpAudience" class="millionaire-help-icon text-white ${usedAudience ? 'used' : ''}"><i class="fas fa-users"></i></button>
+                        </div>
+                        <ul class="millionaire-level-list">
+                            ${millionaireAmounts.reverse().map((amount, index) => {
+                                const level = 15 - index;
+                                let className = '';
+                                if (questionNumber === level) className = 'bg-yellow-400 text-black font-bold';
+                                if (level === 5 || level === 10 || level === 15) className += ' border-b-2 border-white';
+                                return `<li class="${className}">${level}. ${amount}</li>`;
+                            }).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="millionaire-question-box">${questionData.q}</div>
+
+                    <div class="millionaire-options grid grid-cols-2 gap-4">
+                        ${shuffledOptions.map((option, index) => `
+                            <button id="option${index}" class="millionaire-option-btn text-white" data-answer="${option}">${option}</button>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex justify-between items-center mt-6">
+                        <button id="withdrawBtn" class="btn-back bg-gray-600 hover:bg-gray-700">انسحاب</button>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                </div>
+            `;
+            
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            const optionBtns = document.querySelectorAll('.millionaire-option-btn');
+
+            withdrawBtn.onclick = () => {
+                const finalAmount = millionaireQuestionIndex > 0 ? millionaireAmounts[millionaireQuestionIndex - 1] : "0";
+                endMillionaireGame("withdraw", finalAmount);
+            };
+
+            optionBtns.forEach(btn => {
+                btn.onclick = () => {
+                    handleMillionaireAnswer(btn.dataset.answer, questionData);
+                };
+            });
+            
+            // Help buttons
+            document.getElementById('help5050').onclick = use5050;
+            document.getElementById('helpCall').onclick = useCallFriend;
+            document.getElementById('helpAudience').onclick = useAudience;
+        };
+
+        const handleMillionaireAnswer = (userAnswer, questionData) => {
+            const isCorrect = userAnswer === questionData.correct;
+            const buttons = document.querySelectorAll('.millionaire-option-btn');
+            
+            buttons.forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === questionData.correct) {
+                    button.classList.add('correct');
+                } else if (button.dataset.answer === userAnswer) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                playSound(soundCorrect);
+                if (millionaireQuestionIndex === 4 || millionaireQuestionIndex === 9 || millionaireQuestionIndex === 14) {
+                    safeAmount = millionaireAmounts[millionaireQuestionIndex];
+                }
+                setTimeout(() => {
+                    millionaireQuestionIndex++;
+                    displayMillionaireQuestion();
+                }, 2000);
+            } else {
+                playSound(soundIncorrect);
+                endMillionaireGame("lose");
+            }
+        };
+
+        const endMillionaireGame = (result, finalAmount = 0) => {
+            let message = "";
+            if (result === "win") {
+                message = "تهانينا! لقد ربحت مليون دولار!";
+            } else if (result === "lose") {
+                message = `للأسف، إجابتك خاطئة. المبلغ الذي حصلت عليه هو ${safeAmount} دولار.`;
+            } else if (result === "withdraw") {
+                message = `لقد انسحبت. مبلغك النهائي هو ${finalAmount} دولار.`;
+            }
+
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                    <div class="stage-title">نهاية اللعبة</div>
+                    <p class="text-xl mt-4">${message}</p>
+                    <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                </div>
+            `;
+        };
+
+        const use5050 = () => {
+            if (used5050) return;
+            used5050 = true;
+            document.getElementById('help5050').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = Array.from(document.querySelectorAll('.millionaire-option-btn'));
+            const correctOption = options.find(btn => btn.dataset.answer === questionData.correct);
+            const incorrectOptions = options.filter(btn => btn.dataset.answer !== questionData.correct);
+            
+            shuffleArray(incorrectOptions);
+            incorrectOptions[0].style.opacity = '0';
+            incorrectOptions[1].style.opacity = '0';
+        };
+
+        const useCallFriend = () => {
+            if (usedCallFriend) return;
+            usedCallFriend = true;
+            document.getElementById('helpCall').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = shuffleArray([...questionData.options]);
+            const correctOption = questionData.correct;
+            
+            const isCorrectGuess = Math.random() < 0.5;
+            let friendGuess;
+            if (isCorrectGuess) {
+                friendGuess = correctOption;
+            } else {
+                const wrongOptions = options.filter(opt => opt !== correctOption);
+                friendGuess = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+            }
+            
+            lifelineTitle.textContent = "الاتصال بصديق";
+            lifelineBody.innerHTML = `
+                <p>صديقك يقول: "أعتقد أن الإجابة الصحيحة هي: **${friendGuess}**."</p>
+                <p class="mt-2 text-sm text-gray-400">ملاحظة: الصديق قد لا يكون متأكداً بنسبة 100%.</p>
+            `;
+            lifelineModal.style.display = "block";
+        };
+
+        const useAudience = () => {
+            if (usedAudience) return;
+            usedAudience = true;
+            document.getElementById('helpAudience').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = [...questionData.options];
+            const correctOption = questionData.correct;
+            
+            let correctPercentage = 75;
+            if (Math.random() > 0.5) { // 50% chance to have a less helpful audience
+                correctPercentage = Math.floor(Math.random() * 20) + 40; // 40-60%
+            }
+            
+            const total = 100;
+            var remaining = total - correctPercentage;
+            let percentages = {};
+            
+            options.forEach(opt => {
+                if (opt === correctOption) {
+                    percentages[opt] = correctPercentage;
+                } else {
+                    var randomRemaining = Math.floor(Math.random() * remaining);
+                    percentages[opt] = randomRemaining;
+                    remaining -= randomRemaining;
+                }
+            });
+            
+            // Distribute remaining percentage to other options
+            const otherOptions = options.filter(opt => opt !== correctOption);
+            if (otherOptions.length > 0) {
+                percentages[otherOptions[0]] += remaining;
+            }
+
+            let chartHTML = '<ul class="text-right">';
+            options.forEach(opt => {
+                chartHTML += `
+                    <li class="mb-2">
+                        <span class="font-bold">${opt}:</span>
+                        <div class="h-4 bg-blue-500 rounded-md" style="width: ${percentages[opt]}%;"></div>
+                        <span class="text-sm">${percentages[opt]}%</span>
+                    </li>
+                `;
+            });
+            chartHTML += '</ul>';
+            
+            lifelineTitle.textContent = "رأي الجمهور";
+            lifelineBody.innerHTML = chartHTML;
+            lifelineModal.style.display = "block";
+        };
+        
+        showChapterSelection();
+    });
+</script>
+</body>
+</html>
